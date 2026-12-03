@@ -75,19 +75,19 @@ Install the harness chart with this repository as its configuration and your set
 ```bash
 helm install harness oci://ghcr.io/torchiaf/charts/rancher-harness --version <x.y.z> -n rancher-harness --create-namespace \
   --set config.git.url=https://github.com/torchiaf/rancher-ai-ui-harness-config \
-  --set-file settingsFile=<rancher-harness>/harness.settings.json \
-  --set ingress.host=harness.<ingress-ip>.sslip.io \
-  --set 'extraEnv[0].name=PLAYWRIGHT_MCP_CDP_ENDPOINT' --set 'extraEnv[0].value=http://127.0.0.1:9222'
+  --set-file settingsFile=<rancher-harness>/harness.settings.json
 ```
 
+- Open the dashboard through Rancher (the install notes print the URL):
+  `https://<rancher>/k8s/clusters/<cluster-id>/api/v1/namespaces/rancher-harness/services/http:harness-rancher-harness:80/proxy/`.
 - The chart clones this repository on every install and upgrade (`config.git.ref` picks a branch or tag): after
   changing it, run `helm upgrade … --reuse-values --force-conflicts` (Helm 4) and the harness restarts with the new pipeline once no run is
   executing.
 - The settings file sets the runner and the settings above; `--set secrets.env.<KEY>=…` / `settings.env.<KEY>=…` set
   single ones. They can also be edited later in the dashboard.
-- The Tester runs Cypress in the chart's browser sidecar when `BROWSER_SIDECAR_URL` is set, and
-  `PLAYWRIGHT_MCP_CDP_ENDPOINT` makes the `playwright` MCP server drive the sidecar's Chrome instead of launching a
-  browser in the harness container, which has none.
+- Browsers run in the chart's browser sidecar: the Tester runs Cypress there when `BROWSER_SIDECAR_URL` is set, and the
+  `playwright` MCP server drives its Chrome through `BROWSER_CDP_URL` (`PLAYWRIGHT_MCP_CDP_ENDPOINT` in
+  [`mcp/mcp.json`](./mcp/mcp.json)). Locally both are unset: Cypress runs here and Playwright launches its own browser.
 
 ### As an interactive agent
 

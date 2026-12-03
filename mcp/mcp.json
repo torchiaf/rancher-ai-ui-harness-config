@@ -28,6 +28,9 @@
         "--headless",
         "--isolated"
       ],
+      "env": {
+        "PLAYWRIGHT_MCP_CDP_ENDPOINT": "${BROWSER_CDP_URL:-}"
+      },
       "tools": [
         "*"
       ]
