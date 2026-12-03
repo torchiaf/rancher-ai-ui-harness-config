@@ -1,0 +1,56 @@
+{
+  "name": "tester",
+  "title": "Tester",
+  "icon": "🧪",
+  "rancherIcon": "flask",
+  "description": "Runs lint, l10n, Jest, build, Cypress e2e and Playwright visual checks; reports actionable failures.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [
+    {
+      "key": "API",
+      "label": "Rancher URL for e2e",
+      "secret": false,
+      "help": "Rancher backend the e2e and visual checks run against (the dev server proxies to it), e.g. https://localhost or https://172.17.0.1. The tester uses exactly this URL.",
+      "required": true
+    },
+    {
+      "key": "TEST_BASE_URL",
+      "label": "UI under test",
+      "secret": false,
+      "required": true,
+      "help": "URL the e2e and visual checks open. The local dev server (`yarn dev`, started against the Rancher URL above) is always https://localhost:8005; or the URL of a Rancher where the extension is already installed."
+    },
+    {
+      "key": "TEST_USERNAME",
+      "label": "Rancher e2e username",
+      "secret": false,
+      "help": "Used by rancher-cypress.",
+      "required": true
+    },
+    {
+      "key": "TEST_PASSWORD",
+      "label": "Rancher e2e password",
+      "secret": true,
+      "help": "Used by rancher-cypress.",
+      "required": true
+    }
+  ],
+  "mcp": [
+    "playwright"
+  ],
+  "tools": [
+    "yarn",
+    "cypress",
+    "browser-sidecar.ts"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "checks",
+      "failures"
+    ]
+  }
+}

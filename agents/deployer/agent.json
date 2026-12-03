@@ -1,0 +1,22 @@
+{
+  "name": "deployer",
+  "title": "Deployer",
+  "icon": "🚀",
+  "rancherIcon": "upload",
+  "description": "Deploys the change's branch to a remote environment. Currently a mock: it reports what it would deploy and changes nothing.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "git"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "deployment"
+    ]
+  }
+}

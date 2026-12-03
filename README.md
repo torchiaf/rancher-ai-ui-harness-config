@@ -1,0 +1,94 @@
+# rancher-ai-ui-harness-config
+
+An AI pipeline that implements GitHub issues of the Rancher AI UI extension
+([`rancher/rancher-ai-ui`](https://github.com/rancher/rancher-ai-ui)): it reads the issue and its Figma designs, picks
+Rancher components, writes the change with unit and e2e tests, tests it until it passes, then prepares the deployment
+and proposes reusable components for the Rancher shell.
+
+It is a configuration for [Rancher Harness](https://github.com/torchiaf/rancher-harness), which runs it.
+
+## Pipeline
+
+```text
+issue ─► design ─► components ─► implement ⇄ test ─┬─► deploy
+                                                     └─► propose
+```
+
+| Step | Agent | What it does |
+|---|---|---|
+| `issue` | Issue Analyst | Reads the GitHub issue and the issues and specs it links; extracts acceptance criteria, design links and affected areas. Stops the run when it can't read them. |
+| `design` | Figma Designer | Reads the linked Figma frames and maps them to Rancher components, CSS variables and i18n copy. |
+| `components` | Storybook Scout | Finds reusable components in the Rancher Storybook and in `rancher-ai-ui`. |
+| `implement` | Implementer | Writes the change following the repo's patterns, with Jest and Cypress tests, on a `harness/<issue>-<slug>` branch. |
+| `test` | Tester | Runs lint, l10n, Jest, the build, Cypress e2e and Playwright visual checks. Failures go back to the Implementer, up to 3 iterations. |
+| `deploy` | Deployer | A mock: reports what it would deploy. |
+| `propose` | Shell Proposer | Finds UI built from scratch that should become a Rancher shell component, and opens an issue for each one (or drafts them). |
+
+`deploy` and `propose` run in parallel, once the tests pass. Besides the issue, a run takes **Figma links** (the
+`designLinks` input).
+
+```text
+harness.config.json                   steps, loop, limits, runners, run inputs, target repo
+agents/<name>/{SKILL.md,agent.json}   the agents above
+mcp/mcp.json                          MCP servers: GitHub, Playwright
+orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent (see below)
+```
+
+## Requirements
+
+- [Rancher Harness](https://github.com/torchiaf/rancher-harness) and a coding agent CLI it runs the agents in (GitHub
+  Copilot CLI or Claude Code).
+- A checkout of `rancher/rancher-ai-ui`. By default `../rancher-ai-ui`, next to this repo (`target.path`); the harness's
+  `target` setting overrides it.
+- A Rancher instance for the e2e tests, and the settings below.
+
+## Settings
+
+| Setting | Used by | |
+|---|---|---|
+| `FIGMA_TOKEN` | Figma Designer | Figma personal access token (Settings → Security → Personal access tokens, scope *File content: read*), from an account that can open the linked files. |
+| `API` | Tester | Rancher backend the e2e tests run against. |
+| `TEST_BASE_URL` | Tester | The UI under test (the dev server it starts). |
+| `TEST_USERNAME`, `TEST_PASSWORD` | Tester | Rancher login for the e2e tests. |
+| `GITHUB_TOKEN` | `github` MCP server: Issue Analyst, Implementer, Shell Proposer | Not needed with Copilot runs, which have their own GitHub access. |
+| `SHELL_ISSUES_REPO` | Shell Proposer | Where it opens issues (a fork for demos); empty = drafts only. |
+| `SHELL_ISSUES_TOKEN` | Shell Proposer | Optional, with "Issues: write" on that repo. |
+
+Set them on the agent cards of the harness dashboard's **Agents** page, or with `npm run settings -- set env.<KEY> <value>`
+in the harness. The Figma Designer uses the Figma REST API, not Figma's remote MCP server, which only accepts browser
+sign-ins from approved clients.
+
+## Run it
+
+```bash
+git clone https://github.com/torchiaf/rancher-harness && cd rancher-harness && npm install
+echo "RANCHER_HARNESS_CONFIG=<path to this repo>/harness.config.json" > .env
+npm start                # dashboard on http://localhost:4848: New run → issue URL (+ Figma links)
+```
+
+From the command line: `node src/cli.ts run --issue <url> --input designLinks=<figma url> --runner copilot`.
+
+### In a Rancher cluster
+
+From the harness folder, publish this repo as a ConfigMap and install the harness chart with it:
+
+```bash
+node src/cli.ts bundle <path to this repo> --configmap rancher-ai-ui-config \
+  | kubectl apply -n rancher-harness -f -
+helm install harness oci://ghcr.io/<owner>/charts/rancher-harness -n rancher-harness \
+  --set 'config.existingConfigMaps={rancher-ai-ui-config}' --set ingress.host=harness.<ingress-ip>.sslip.io \
+  --set 'extraEnv[0].name=PLAYWRIGHT_MCP_CDP_ENDPOINT' --set 'extraEnv[0].value=http://127.0.0.1:9222'
+```
+
+- The Tester runs Cypress in the chart's browser sidecar when `BROWSER_SIDECAR_URL` is set.
+- `PLAYWRIGHT_MCP_CDP_ENDPOINT` makes the `playwright` MCP server drive the sidecar's Chrome instead of launching a
+  browser in the harness container, which has none.
+- After changing this repo, run the `bundle … | kubectl apply` command again: the harness restarts with the new
+  pipeline once no run is executing.
+
+### As an interactive agent
+
+`node src/cli.ts install --target <rancher-ai-ui checkout>` (in the harness) copies the agent skills, the MCP config and
+[`orchestrator/rancher-ai-ui.agent.md`](./orchestrator/rancher-ai-ui.agent.md) into `rancher-ai-ui`. Then pick the
+`rancher-ai-ui` agent in Copilot CLI (`/agent`) or Claude Code (`/agents`) and give it an issue. It runs the same steps in
+the chat, without the harness's limits, parallel steps or dashboard.

@@ -1,0 +1,26 @@
+{
+  "name": "issue-analyst",
+  "title": "Issue Analyst",
+  "icon": "📋",
+  "rancherIcon": "github",
+  "description": "Fetches the GitHub/Jira issue and linked issues, extracts acceptance criteria, design links and affected areas.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [
+    "github"
+  ],
+  "tools": [
+    "gh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "acceptanceCriteria",
+      "designLinks",
+      "uiKeywords"
+    ]
+  }
+}

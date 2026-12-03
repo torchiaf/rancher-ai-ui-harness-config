@@ -1,0 +1,36 @@
+{
+  "mcpServers": {
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_TOKEN}"
+      },
+      "tools": [
+        "*"
+      ],
+      "settings": [
+        {
+          "key": "GITHUB_TOKEN",
+          "label": "GitHub token",
+          "secret": true,
+          "help": "Personal access token for the GitHub MCP server (also used by `gh` in the agents that use this server). Not needed with Copilot runs, which have their own GitHub access."
+        }
+      ]
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest",
+        "--ignore-https-errors",
+        "--headless",
+        "--isolated"
+      ],
+      "tools": [
+        "*"
+      ]
+    }
+  }
+}

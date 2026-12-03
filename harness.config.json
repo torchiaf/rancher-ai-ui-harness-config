@@ -1,0 +1,182 @@
+{
+  "$comment": "Pipeline that implements GitHub issues in the Rancher AI UI extension (rancher/rancher-ai-ui), run by Rancher Harness. Steps form a DAG; the loop re-runs implement -> test until the tester passes or a limit is hit.",
+  "name": "rancher-ai-ui",
+  "target": {
+    "repo": "rancher/rancher-ai-ui",
+    "path": "../rancher-ai-ui"
+  },
+  "runner": "simulate",
+  "runners": {
+    "copilot": {
+      "command": [
+        "copilot",
+        "-p",
+        "{prompt}",
+        "--allow-all-tools",
+        "--add-dir",
+        "{runDir}",
+        "--add-dir",
+        "{toolsDir}",
+        "--additional-mcp-config",
+        "@{mcpConfig}"
+      ],
+      "modelArgs": [
+        "--model",
+        "{model}"
+      ],
+      "title": "GitHub Copilot CLI",
+      "icon": "icon-github",
+      "login": "npm i -g @github/copilot, then run `copilot` and /login – or set GH_TOKEN.",
+      "settings": [
+        {
+          "key": "GH_TOKEN",
+          "label": "GitHub token (Copilot)",
+          "secret": true,
+          "help": "Fine-grained PAT with the \"Copilot Requests\" permission. Not needed if you logged in with `copilot` → /login."
+        }
+      ]
+    },
+    "claude": {
+      "command": [
+        "claude",
+        "-p",
+        "{prompt}",
+        "--permission-mode",
+        "acceptEdits",
+        "--mcp-config",
+        "{mcpConfig}"
+      ],
+      "modelArgs": [
+        "--model",
+        "{model}"
+      ],
+      "title": "Claude Code",
+      "icon": "icon-ai",
+      "login": "npm i -g @anthropic-ai/claude-code, then run `claude` to log in – or set ANTHROPIC_API_KEY.",
+      "settings": [
+        {
+          "key": "ANTHROPIC_API_KEY",
+          "label": "Anthropic API key",
+          "secret": true,
+          "help": "Not needed if you logged in with `claude`."
+        },
+        {
+          "key": "ANTHROPIC_BASE_URL",
+          "label": "Anthropic-compatible endpoint",
+          "secret": false,
+          "help": "Optional gateway or proxy URL. Leave empty to use the Anthropic API."
+        }
+      ]
+    },
+    "simulate": {
+      "speed": 1,
+      "failFirst": 1
+    }
+  },
+  "mcpConfig": "mcp/mcp.json",
+  "limits": {
+    "maxIterations": 3,
+    "stepTimeoutSec": 1800,
+    "runTimeoutSec": 7200,
+    "retries": 1
+  },
+  "steps": [
+    {
+      "id": "issue",
+      "agent": "issue-analyst"
+    },
+    {
+      "id": "design",
+      "agent": "figma-designer",
+      "dependsOn": [
+        "issue"
+      ]
+    },
+    {
+      "id": "components",
+      "agent": "storybook-scout",
+      "dependsOn": [
+        "issue",
+        "design"
+      ]
+    },
+    {
+      "id": "implement",
+      "agent": "implementer",
+      "dependsOn": [
+        "issue",
+        "design",
+        "components"
+      ]
+    },
+    {
+      "id": "test",
+      "agent": "tester",
+      "dependsOn": [
+        "issue",
+        "design",
+        "implement"
+      ]
+    },
+    {
+      "id": "deploy",
+      "agent": "deployer",
+      "dependsOn": [
+        "implement",
+        "test"
+      ]
+    },
+    {
+      "id": "propose",
+      "agent": "shell-proposer",
+      "dependsOn": [
+        "issue",
+        "design",
+        "components",
+        "implement",
+        "test"
+      ]
+    }
+  ],
+  "loop": {
+    "from": "test",
+    "to": "implement",
+    "until": {
+      "field": "status",
+      "equals": "pass"
+    },
+    "feedbackField": "failures"
+  },
+  "inputs": [
+    {
+      "key": "designLinks",
+      "label": "Figma links",
+      "type": "urls",
+      "placeholder": "https://www.figma.com/design/<key>/<name>?node-id=1-2 – one per line",
+      "help": "In addition to the Figma links in the issue."
+    }
+  ],
+  "install": {
+    "skills": [
+      ".github/skills",
+      ".claude/skills"
+    ],
+    "orchestrator": {
+      "source": "orchestrator/rancher-ai-ui.agent.md",
+      "targets": [
+        ".github/agents/rancher-ai-ui.agent.md",
+        ".claude/agents/rancher-ai-ui.md"
+      ]
+    },
+    "mcp": ".mcp.json",
+    "hint": "In the target repo pick the \"rancher-ai-ui\" agent (Copilot CLI: /agent, Claude Code: /agents), or ask for it by name."
+  },
+  "demo": {
+    "issue": "https://github.com/rancher/rancher-ai-ui/issues/342",
+    "inputs": {
+      "designLinks": [
+        "https://www.figma.com/design/AbC123/Liz?node-id=12-345"
+      ]
+    }
+  }
+}

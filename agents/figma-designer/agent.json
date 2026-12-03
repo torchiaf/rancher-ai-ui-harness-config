@@ -1,0 +1,29 @@
+{
+  "name": "figma-designer",
+  "title": "Figma Designer",
+  "icon": "🎨",
+  "rancherIcon": "brush-icon",
+  "description": "Reads the Figma frames linked in the issue (Figma REST API, personal access token) and maps them to Rancher components, CSS variables and i18n copy.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [
+    {
+      "key": "FIGMA_TOKEN",
+      "label": "Figma personal access token",
+      "secret": true,
+      "help": "Read access to the designs linked in issues, without a browser sign-in. Figma → Settings → Security → Personal access tokens, scope \"File content: read\", from an account that can open the linked files.",
+      "required": true
+    }
+  ],
+  "mcp": [],
+  "tools": [
+    "figma.ts"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary"
+    ]
+  }
+}

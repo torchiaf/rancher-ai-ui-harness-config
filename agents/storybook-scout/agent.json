@@ -1,0 +1,22 @@
+{
+  "name": "storybook-scout",
+  "title": "Storybook Scout",
+  "icon": "📚",
+  "rancherIcon": "search",
+  "description": "Finds reusable Rancher components in the Rancher Storybook and the target repo.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "storybook.ts"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "components"
+    ]
+  }
+}
