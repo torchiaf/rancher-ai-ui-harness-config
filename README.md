@@ -39,7 +39,8 @@ orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent
 - [Rancher Harness](https://github.com/torchiaf/rancher-harness) and a coding agent CLI it runs the agents in (GitHub
   Copilot CLI or Claude Code).
 - A checkout of `rancher/rancher-ai-ui`. By default `../rancher-ai-ui`, next to this repo (`target.path`); the harness's
-  `target` setting overrides it.
+  `target` setting overrides it. In a cluster the harness clones it and runs `target.setup` (`yarn install
+  --frozen-lockfile`) in the fresh checkout.
 - A Rancher instance for the e2e tests, and the settings below.
 
 ## Settings

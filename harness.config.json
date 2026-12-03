@@ -3,7 +3,8 @@
   "name": "rancher-ai-ui",
   "target": {
     "repo": "rancher/rancher-ai-ui",
-    "path": "../rancher-ai-ui"
+    "path": "../rancher-ai-ui",
+    "setup": ["yarn", "install", "--frozen-lockfile"]
   },
   "runner": "simulate",
   "runners": {
