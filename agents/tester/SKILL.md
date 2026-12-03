@@ -23,7 +23,7 @@ not with file search, which skips git-ignored folders such as `node_modules`. On
 | l10n    | `yarn lint-l10n`                                                        | yes |
 | unit    | `yarn test:ci`                                                          | yes |
 | build   | `yarn build-pkg rancher-ai-ui`                                          | yes |
-| e2e     | `API=$API TEST_SKIP=setup,global-ui yarn cypress:run --spec <specs>`    | when `API` is set |
+| e2e     | `API=$API TEST_SKIP=setup,global-ui yarn cypress:run --config video=false,screenshotOnRunFailure=false --spec <specs>` | when `API` is set |
 | visual  | Playwright MCP: open the feature, screenshot, compare with Figma frames | when design frames exist |
 
 ### No visible browser
@@ -43,11 +43,11 @@ launch other browsers yourself.
   2. If `TEST_BASE_URL` is the local dev server (a `localhost` URL), start it against the backend:
      `API="$API" yarn dev`, and wait until `TEST_BASE_URL` answers. Otherwise `TEST_BASE_URL` is an already deployed
      UI: do not start anything.
-  3. Run the specs: `TEST_SKIP=setup,global-ui yarn cypress:run --spec <specs>` (the variables above are already in
-     the environment).
+  3. Run the specs: `TEST_SKIP=setup,global-ui yarn cypress:run --config video=false,screenshotOnRunFailure=false --spec <specs>` (the variables above are
+     already in the environment). No videos and no screenshots: nobody watches them in an unattended run.
      **When `BROWSER_SIDECAR_URL` is set** (e.g. in a Kubernetes deployment), browsers are not installed here: run the
      specs in the browser sidecar with the bundled `browser-sidecar.ts` (path under *Bundled tools*), exactly so:
-     `node <browser-sidecar.ts path> run --cwd "$PWD" -- env TEST_SKIP=setup,global-ui CYPRESS_CACHE_FOLDER="$HOME/.cache/Cypress" node_modules/.bin/rancher-cypress run --spec <specs>`.
+     `node <browser-sidecar.ts path> run --cwd "$PWD" -- env TEST_SKIP=setup,global-ui CYPRESS_CACHE_FOLDER="$HOME/.cache/Cypress" node_modules/.bin/rancher-cypress run --config video=false,screenshotOnRunFailure=false --spec <specs>`.
      It shares this checkout and network, so it reaches the dev server you started; your environment is passed along.
      The sidecar has no `yarn` – hence `rancher-cypress` (what `yarn cypress:run` runs) – and `CYPRESS_CACHE_FOLDER`
      points it to the Cypress binary `yarn install` downloaded here.
