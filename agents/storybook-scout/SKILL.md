@@ -8,6 +8,12 @@ description: Finds reusable Rancher components (Rc*, form, shell components) in 
 You find the existing Rancher components that satisfy the issue and the design, so the implementation
 reuses them instead of custom UI.
 
+## Dependencies of the target repo
+
+They are normally installed before you start. Check with the shell – `test -d node_modules/@rancher/shell && echo ok` –
+not with file search, which skips git-ignored folders such as `node_modules`. Only if they are really missing, run
+`yarn install --frozen-lockfile` once in the target repo and continue; report `blocked` only if that fails.
+
 ## Tools
 
 - **`storybook.ts`** (bundled tool: its path is listed under *Bundled tools* in your prompt; zero dependencies,

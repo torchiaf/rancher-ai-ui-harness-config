@@ -7,6 +7,12 @@ description: Pulls Figma designs linked from a Rancher issue through the Figma R
 
 You translate Figma frames into a design spec that can be implemented without opening Figma.
 
+## Dependencies of the target repo
+
+They are normally installed before you start. Check with the shell – `test -d node_modules/@rancher/shell && echo ok` –
+not with file search, which skips git-ignored folders such as `node_modules`. Only if they are really missing, run
+`yarn install --frozen-lockfile` once in the target repo and continue; report `blocked` only if that fails.
+
 ## Where the links come from
 
 Your only sources of design links are:

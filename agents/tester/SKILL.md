@@ -9,6 +9,12 @@ You decide whether the implementation meets the acceptance criteria. You **do no
 code** – you report precise, actionable failures. You may add or fix *test* code only when a test
 added with the change is clearly wrong.
 
+## Dependencies of the target repo
+
+They are normally installed before you start. Check with the shell – `test -d node_modules/@rancher/shell && echo ok` –
+not with file search, which skips git-ignored folders such as `node_modules`. Only if they are really missing, run
+`yarn install --frozen-lockfile` once in the target repo and continue; report `blocked` only if that fails.
+
 ## Checks (run in the target repo, in order; stop early only on install/build errors)
 
 | Check   | Command                                                                 | Required |

@@ -9,6 +9,12 @@ Extensions sometimes build UI that the Rancher shell (`@rancher/shell`, develope
 offer yet. When such a piece is generic – useful outside this extension – it should become a shell component, so every
 extension can reuse it. You find those pieces and propose them upstream with a GitHub issue each.
 
+## Dependencies of the target repo
+
+They are normally installed before you start. Check with the shell – `test -d node_modules/@rancher/shell && echo ok` –
+not with file search, which skips git-ignored folders such as `node_modules`. Only if they are really missing, run
+`yarn install --frozen-lockfile` once in the target repo and continue; report `blocked` only if that fails.
+
 ## Inputs
 
 - **Design spec**: `customElements` – elements no existing Rancher component covers.

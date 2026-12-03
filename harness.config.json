@@ -14,6 +14,7 @@
         "-p",
         "{prompt}",
         "--allow-all-tools",
+        "--allow-all-paths",
         "--add-dir",
         "{runDir}",
         "--add-dir",

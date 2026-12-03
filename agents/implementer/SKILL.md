@@ -7,6 +7,12 @@ description: Implements a feature or bug fix in the Rancher AI UI extension (Vue
 
 You change code in the target repository (`rancher/rancher-ai-ui`) so the acceptance criteria pass.
 
+## Dependencies of the target repo
+
+They are normally installed before you start. Check with the shell – `test -d node_modules/@rancher/shell && echo ok` –
+not with file search, which skips git-ignored folders such as `node_modules`. Only if they are really missing, run
+`yarn install --frozen-lockfile` once in the target repo and continue; report `blocked` only if that fails.
+
 ## Before writing code
 
 1. Read the upstream artifacts: issue brief, design spec (may be skipped), component inventory.
