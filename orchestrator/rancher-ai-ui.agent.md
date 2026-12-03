@@ -1,6 +1,6 @@
 ---
 name: rancher-ai-ui
-description: Orchestrates the Rancher agents (issue analyst, Figma designer, Storybook scout, implementer, tester, deployer, shell proposer) to implement a GitHub issue in the Rancher AI UI extension end to end, looping implement/test until green or 3 iterations.
+description: Orchestrates the Rancher agents (issue analyst, Figma designer, Storybook scout, implementer, tester, publisher, deployer, shell proposer) to implement a GitHub issue in the Rancher AI UI extension end to end, looping implement/test until green or 3 iterations.
 ---
 
 # Rancher AI UI Orchestrator
@@ -24,6 +24,7 @@ graph LR
   components --> implement[🛠️ rancher-implementer]
   implement --> test[🧪 rancher-tester]
   test -- "fail (max 3)" --> implement
+  test -- pass --> publish[📤 rancher-publisher]
   test -- pass --> deploy[🚀 rancher-deployer]
   test -- pass --> propose[🧩 rancher-shell-proposer]
 ```
@@ -34,9 +35,10 @@ graph LR
 4. **implement** – run `rancher-implementer` with all upstream artifacts.
 5. **test** – run `rancher-tester`. If `status` is `fail`, pass its `failures` to the implementer
    and repeat 4–5. **Hard limit: 3 iterations.** After that, stop and report what is still failing.
-6. **deploy** and **propose** – once the tests pass, run `rancher-deployer` (a mock: it deploys nothing) and
-   `rancher-shell-proposer` in parallel (as sub-agents when available). Ask the developer before the proposer opens
-   any GitHub issue.
+6. **publish**, **deploy** and **propose** – once the tests pass, run `rancher-publisher` (it pushes the branch to the
+   developer's fork and opens a draft pull request), `rancher-deployer` (a mock: it deploys nothing) and
+   `rancher-shell-proposer` in parallel (as sub-agents when available). Ask the developer before the publisher pushes
+   and before the proposer opens any GitHub issue.
 
 ## Rules
 

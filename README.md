@@ -2,15 +2,16 @@
 
 An AI pipeline that implements GitHub issues of the Rancher AI UI extension
 ([`rancher/rancher-ai-ui`](https://github.com/rancher/rancher-ai-ui)): it reads the issue and its Figma designs, picks
-Rancher components, writes the change with unit and e2e tests, tests it until it passes, then prepares the deployment
-and proposes reusable components for the Rancher shell.
+Rancher components, writes the change with unit and e2e tests, tests it until it passes, then pushes it to your fork
+with a draft pull request, prepares the deployment and proposes reusable components for the Rancher shell.
 
 It is a configuration for [Rancher Harness](https://github.com/torchiaf/rancher-harness), which runs it.
 
 ## Pipeline
 
 ```text
-issue ─► design ─► components ─► implement ⇄ test ─┬─► deploy
+issue ─► design ─► components ─► implement ⇄ test ─┬─► publish
+                                                     ├─► deploy
                                                      └─► propose
 ```
 
@@ -21,10 +22,11 @@ issue ─► design ─► components ─► implement ⇄ test ─┬─► dep
 | `components` | Storybook Scout | Finds reusable components in the Rancher Storybook and in `rancher-ai-ui`. |
 | `implement` | Implementer | Writes the change following the repo's patterns, with Jest and Cypress tests, on a `harness/<issue>-<slug>` branch. |
 | `test` | Tester | Runs lint, l10n, Jest, the build, Cypress e2e and Playwright visual checks. Failures go back to the Implementer, up to 3 iterations. |
+| `publish` | Publisher | Pushes the tested branch to your fork (`PUSH_REPO`) and opens a draft pull request in `rancher/rancher-ai-ui`. Not rerunnable from its card: it pushes. |
 | `deploy` | Deployer | A mock: reports what it would deploy. |
 | `propose` | Shell Proposer | Finds UI built from scratch that should become a Rancher shell component, and opens an issue for each one (or drafts them). |
 
-`deploy` and `propose` run in parallel, once the tests pass. Besides the issue, a run takes **Figma links** (the
+`publish`, `deploy` and `propose` run in parallel, once the tests pass. Besides the issue, a run takes **Figma links** (the
 `designLinks` input).
 
 ```text
@@ -54,6 +56,8 @@ orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent
 | `GITHUB_TOKEN` | `github` MCP server: Issue Analyst, Implementer, Shell Proposer | Not needed with Copilot runs, which have their own GitHub access. |
 | `SHELL_ISSUES_REPO` | Shell Proposer | Where it opens issues (a fork for demos); empty = drafts only. |
 | `SHELL_ISSUES_TOKEN` | Shell Proposer | Optional, with "Issues: write" on that repo. |
+| `PUSH_REPO` | Publisher | Required: your fork of `rancher/rancher-ai-ui` (`owner/repo`), where the branch is pushed. |
+| `PUSH_TOKEN` | Publisher | Optional: a token with "Contents: write" on the fork that can open pull requests on `rancher/rancher-ai-ui` (a classic token with `public_repo`); empty = the existing `gh` login. |
 
 Set them on the agent cards of the harness dashboard's **Agents** page, or with `npm run settings -- set env.<KEY> <value>`
 in the harness. The Figma Designer uses the Figma REST API, not Figma's remote MCP server, which only accepts browser

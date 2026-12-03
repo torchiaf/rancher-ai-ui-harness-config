@@ -120,6 +120,15 @@
       ]
     },
     {
+      "id": "publish",
+      "agent": "publisher",
+      "dependsOn": [
+        "issue",
+        "implement",
+        "test"
+      ]
+    },
+    {
       "id": "deploy",
       "agent": "deployer",
       "dependsOn": [
