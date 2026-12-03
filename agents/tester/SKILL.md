@@ -46,9 +46,11 @@ launch other browsers yourself.
   3. Run the specs: `TEST_SKIP=setup,global-ui yarn cypress:run --spec <specs>` (the variables above are already in
      the environment).
      **When `BROWSER_SIDECAR_URL` is set** (e.g. in a Kubernetes deployment), browsers are not installed here: run the
-     same command in the browser sidecar with the bundled `browser-sidecar.ts` (path under *Bundled tools*):
-     `node <browser-sidecar.ts path> run --cwd "$PWD" -- env TEST_SKIP=setup,global-ui yarn cypress:run --spec <specs>`.
+     specs in the browser sidecar with the bundled `browser-sidecar.ts` (path under *Bundled tools*), exactly so:
+     `node <browser-sidecar.ts path> run --cwd "$PWD" -- env TEST_SKIP=setup,global-ui CYPRESS_CACHE_FOLDER="$HOME/.cache/Cypress" node_modules/.bin/rancher-cypress run --spec <specs>`.
      It shares this checkout and network, so it reaches the dev server you started; your environment is passed along.
+     The sidecar has no `yarn` – hence `rancher-cypress` (what `yarn cypress:run` runs) – and `CYPRESS_CACHE_FOLDER`
+     points it to the Cypress binary `yarn install` downloaded here.
      Check it first with `node <browser-sidecar.ts path> status`.
   Never replace `API` or `TEST_BASE_URL` with another URL (`https://localhost`, a container you found with
   `docker ps`, …), even if it looks equivalent. Report the `API` and `TEST_BASE_URL` you used in `checks`/`summary`.
