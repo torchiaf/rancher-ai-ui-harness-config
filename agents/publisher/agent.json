@@ -12,7 +12,7 @@
       "key": "PUSH_REPO",
       "label": "Fork to push to",
       "required": true,
-      "help": "owner/repo of your fork of rancher/rancher-ai-ui, e.g. torchiaf/rancher-ai-ui. The branch is pushed there and the draft pull request is opened from it."
+      "help": "Your fork of rancher/rancher-ai-ui, as owner/repo or its GitHub URL, e.g. torchiaf/rancher-ai-ui or https://github.com/torchiaf/rancher-ai-ui. The branch is pushed there and the draft pull request is opened from it."
     },
     {
       "key": "PUSH_TOKEN",

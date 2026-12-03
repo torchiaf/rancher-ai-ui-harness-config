@@ -8,6 +8,13 @@ description: Publishes a tested Rancher AI UI change - pushes its branch to the 
 You publish the change that just passed its checks: push its branch to the fork in `PUSH_REPO` and open a **draft**
 pull request for it in `rancher/rancher-ai-ui`. You do not change code, commits or history.
 
+## The fork
+
+`PUSH_REPO` is the fork as `owner/repo` or as a GitHub URL (`https://github.com/owner/repo`, with or without `.git` or a
+trailing `/`, or `git@github.com:owner/repo.git`). Both are valid: normalise it once and use the `owner/repo` form below,
+e.g. `FORK=$(printf '%s' "$PUSH_REPO" | sed -E 's#^(https?://github\.com/|git@github\.com:)##; s#\.git/?$##; s#/$##')`.
+Anything that is not a GitHub repository is a `blocked` setting.
+
 ## Before publishing
 
 1. **The checks passed.** An upstream artifact reports the checks of this change with `"status": "pass"`. If none
@@ -21,7 +28,7 @@ pull request for it in `rancher/rancher-ai-ui`. You do not change code, commits 
 ## Push
 
 - Push to the fork only, never to `rancher/rancher-ai-ui`, and never force:
-  `git push "https://github.com/$PUSH_REPO.git" "HEAD:refs/heads/<branch>"`.
+  `git push "https://github.com/$FORK.git" "HEAD:refs/heads/<branch>"`.
 - Authentication: when `PUSH_TOKEN` is set, pass it as a header without printing it:
   `git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 -w0)" push …`
   and run `gh` as `GH_TOKEN="$PUSH_TOKEN" gh …`. Otherwise use the existing `gh` login (`gh auth setup-git` first).
@@ -32,8 +39,8 @@ pull request for it in `rancher/rancher-ai-ui`. You do not change code, commits 
 ## Draft pull request
 
 1. If an open pull request already exists for the branch
-   (`gh pr list --repo rancher/rancher-ai-ui --head <fork owner>:<branch> --state open --json number,url`), the push
-   updated it: report it.
+   (`gh pr list --repo rancher/rancher-ai-ui --head <fork owner>:<branch> --state open --json number,url`, where the fork
+   owner is the part of `$FORK` before the `/`), the push updated it: report it.
 2. Otherwise open one: `gh pr create --repo rancher/rancher-ai-ui --draft --head <fork owner>:<branch>
    --base <default branch> --title "<title>" --body-file <file>` (default branch:
    `gh repo view rancher/rancher-ai-ui --json defaultBranchRef -q .defaultBranchRef.name`). Write the body file outside

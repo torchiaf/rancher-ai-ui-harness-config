@@ -56,7 +56,7 @@ orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent
 | `GITHUB_TOKEN` | `github` MCP server: Issue Analyst, Implementer, Shell Proposer | Not needed with Copilot runs, which have their own GitHub access. |
 | `SHELL_ISSUES_REPO` | Shell Proposer | Where it opens issues (a fork for demos); empty = drafts only. |
 | `SHELL_ISSUES_TOKEN` | Shell Proposer | Optional, with "Issues: write" on that repo. |
-| `PUSH_REPO` | Publisher | Required: your fork of `rancher/rancher-ai-ui` (`owner/repo`), where the branch is pushed. |
+| `PUSH_REPO` | Publisher | Required: your fork of `rancher/rancher-ai-ui`, where the branch is pushed – `owner/repo` or its GitHub URL (`https://github.com/owner/repo`). |
 | `PUSH_TOKEN` | Publisher | Optional: a token with "Contents: write" on the fork that can open pull requests on `rancher/rancher-ai-ui` (a classic token with `public_repo`); empty = the existing `gh` login. |
 
 Set them on the agent cards of the harness dashboard's **Agents** page, or with `npm run settings -- set env.<KEY> <value>`
