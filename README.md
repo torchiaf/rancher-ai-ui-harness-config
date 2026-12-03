@@ -70,21 +70,24 @@ From the command line: `node src/cli.ts run --issue <url> --input designLinks=<f
 
 ### In a Rancher cluster
 
-From the harness folder, publish this repo as a ConfigMap and install the harness chart with it:
+Install the harness chart with this repository as its configuration and your settings file:
 
 ```bash
-node src/cli.ts bundle <path to this repo> --configmap rancher-ai-ui-config \
-  | kubectl apply -n rancher-harness -f -
-helm install harness oci://ghcr.io/<owner>/charts/rancher-harness -n rancher-harness \
-  --set 'config.existingConfigMaps={rancher-ai-ui-config}' --set ingress.host=harness.<ingress-ip>.sslip.io \
+helm install harness oci://ghcr.io/torchiaf/charts/rancher-harness --version <x.y.z> -n rancher-harness --create-namespace \
+  --set config.git.url=https://github.com/torchiaf/rancher-ai-ui-harness-config \
+  --set-file settingsFile=<rancher-harness>/harness.settings.json \
+  --set ingress.host=harness.<ingress-ip>.sslip.io \
   --set 'extraEnv[0].name=PLAYWRIGHT_MCP_CDP_ENDPOINT' --set 'extraEnv[0].value=http://127.0.0.1:9222'
 ```
 
-- The Tester runs Cypress in the chart's browser sidecar when `BROWSER_SIDECAR_URL` is set.
-- `PLAYWRIGHT_MCP_CDP_ENDPOINT` makes the `playwright` MCP server drive the sidecar's Chrome instead of launching a
+- The chart clones this repository on every install and upgrade (`config.git.ref` picks a branch or tag): after
+  changing it, run `helm upgrade … --reuse-values --force-conflicts` (Helm 4) and the harness restarts with the new pipeline once no run is
+  executing.
+- The settings file sets the runner and the settings above; `--set secrets.env.<KEY>=…` / `settings.env.<KEY>=…` set
+  single ones. They can also be edited later in the dashboard.
+- The Tester runs Cypress in the chart's browser sidecar when `BROWSER_SIDECAR_URL` is set, and
+  `PLAYWRIGHT_MCP_CDP_ENDPOINT` makes the `playwright` MCP server drive the sidecar's Chrome instead of launching a
   browser in the harness container, which has none.
-- After changing this repo, run the `bundle … | kubectl apply` command again: the harness restarts with the new
-  pipeline once no run is executing.
 
 ### As an interactive agent
 
