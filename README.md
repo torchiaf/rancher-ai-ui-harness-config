@@ -10,14 +10,15 @@ It is a configuration for [Rancher Harness](https://github.com/torchiaf/rancher-
 ## Pipeline
 
 ```text
-issue ─► design ─► components ─┬─► implement ⇄ test ─┬─► publish
-                               └─► rancher ────────┘ ├─► deploy
-                                                      └─► propose
+issue ─┬─► design ─► components ─┬─► implement ⇄ test ─┬─► publish
+jira  ─┘                         └─► rancher ────────┘ ├─► deploy
+                                                        └─► propose
 ```
 
 | Step | Agent | What it does |
 |---|---|---|
 | `issue` | Issue Analyst | Reads the GitHub issue and the issues and specs it links; extracts acceptance criteria, design links and affected areas. Stops the run when it can't read them. |
+| `jira` | Jira Analyst | A mock, in parallel with `issue`: reports the Jira ticket (the `jira` input) it would analyse. |
 | `design` | Figma Designer | Reads the linked Figma frames and maps them to Rancher components, CSS variables and i18n copy. |
 | `components` | Storybook Scout | Finds reusable components in the Rancher Storybook and in `rancher-ai-ui`. |
 | `rancher` | Rancher+Liz | Provides the Rancher the change is tested against, in parallel with the Implementer: creates it (or reuses it when it is up) with the harness's `deploy-rancher.sh`, and installs the AI agent with **llm-mock** as its LLM with [`tools/deploy-ai-agent.sh`](./tools/deploy-ai-agent.sh) – as rancher-ai-ui's CI does, so `cy.enqueueLLMResponse` controls the answers. |
@@ -28,7 +29,7 @@ issue ─► design ─► components ─┬─► implement ⇄ test ─┬─�
 | `propose` | Shell Proposer | Finds UI built from scratch that should become a Rancher shell component, and opens an issue for each one (or drafts them). |
 
 `publish`, `deploy` and `propose` run in parallel, once the tests pass. Besides the issue, a run takes **Figma links** (the
-`designLinks` input).
+`designLinks` input) and a **Jira ticket** (the `jira` input).
 
 ```text
 harness.config.json                   steps, loop, limits, runners, run inputs, target repo

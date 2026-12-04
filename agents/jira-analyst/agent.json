@@ -1,0 +1,20 @@
+{
+  "name": "jira-analyst",
+  "title": "Jira Analyst",
+  "icon": "🎫",
+  "rancherIcon": "document",
+  "description": "Reads the Jira ticket of the run and extracts its requirements. Currently a mock: it reports the ticket it would analyse and reads nothing.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "ticket"
+    ]
+  }
+}

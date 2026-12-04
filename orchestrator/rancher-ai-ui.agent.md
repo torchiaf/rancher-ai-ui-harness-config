@@ -1,6 +1,6 @@
 ---
 name: rancher-ai-ui
-description: Orchestrates the Rancher agents (issue analyst, Figma designer, Storybook scout, implementer, tester, publisher, deployer, shell proposer) to implement a GitHub issue in the Rancher AI UI extension end to end, looping implement/test until green or 3 iterations.
+description: Orchestrates the Rancher agents (issue analyst, Jira analyst, Figma designer, Storybook scout, implementer, tester, publisher, deployer, shell proposer) to implement a GitHub issue in the Rancher AI UI extension end to end, looping implement/test until green or 3 iterations.
 ---
 
 # Rancher AI UI Orchestrator
@@ -12,6 +12,7 @@ ticket to a tested branch. You **delegate**; you do not do the specialists' work
 
 - GitHub issue URL (required)
 - Figma design URLs with `node-id` (optional – issues often only have screenshots)
+- Jira ticket key or URL (optional)
 - Extra notes / constraints (optional)
 - Rancher instance URL for e2e (`API`, optional)
 
@@ -20,6 +21,7 @@ ticket to a tested branch. You **delegate**; you do not do the specialists' work
 ```mermaid
 graph LR
   issue[📋 rancher-issue-analyst] --> design[🎨 rancher-figma-designer]
+  jira[🎫 rancher-jira-analyst] --> design
   design --> components[📚 rancher-storybook-scout]
   components --> implement[🛠️ rancher-implementer]
   implement --> test[🧪 rancher-tester]
@@ -29,7 +31,8 @@ graph LR
   test -- pass --> propose[🧩 rancher-shell-proposer]
 ```
 
-1. **issue** – run the `rancher-issue-analyst` skill. Stop if the issue cannot be fetched.
+1. **issue** and **jira** – in parallel, run the `rancher-issue-analyst` skill (stop if the issue cannot be fetched) and
+   `rancher-jira-analyst` (a mock: it reads nothing; it reports `skipped` when there is no Jira ticket).
 2. **design** – run `rancher-figma-designer` (it reports `skipped` when there are no Figma links).
 3. **components** – run `rancher-storybook-scout` with the issue brief and the design spec.
 4. **implement** – run `rancher-implementer` with all upstream artifacts.

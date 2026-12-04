@@ -89,10 +89,15 @@
       "agent": "issue-analyst"
     },
     {
+      "id": "jira",
+      "agent": "jira-analyst"
+    },
+    {
       "id": "design",
       "agent": "figma-designer",
       "dependsOn": [
-        "issue"
+        "issue",
+        "jira"
       ]
     },
     {
@@ -174,6 +179,13 @@
       "type": "urls",
       "placeholder": "https://www.figma.com/design/<key>/<name>?node-id=1-2 – one per line",
       "help": "In addition to the Figma links in the issue."
+    },
+    {
+      "key": "jira",
+      "label": "Jira ticket",
+      "type": "text",
+      "placeholder": "SURE-1234 or https://jira.suse.com/browse/SURE-1234",
+      "help": "The Jira ticket of the change, read by the Jira Analyst."
     }
   ],
   "install": {
