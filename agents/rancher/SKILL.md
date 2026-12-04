@@ -10,10 +10,7 @@ the e2e tests control its answers. You do not look at the change itself.
 
 ## Procedure
 
-**If `RANCHER_ENABLED` is `false`** (in your environment), do nothing: report
-`{"status": "skipped", "summary": "Test Rancher disabled (RANCHER_ENABLED=false)", "api": null, "kubeconfig": null}`.
-
-**Otherwise** run the two bundled tools (paths under *Bundled tools*) with `bash`, in order. `TEST_USERNAME` and `TEST_PASSWORD`
+Run the two bundled tools (paths under *Bundled tools*) with `bash`, in order. `TEST_USERNAME` and `TEST_PASSWORD`
 are already in your environment.
 
 1. `bash <deploy-rancher.sh path> up` – creates the Rancher or reuses it when it is already up, and logs in. It can

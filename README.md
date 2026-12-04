@@ -50,14 +50,14 @@ orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent
 - For the e2e tests' Rancher: Docker locally; in a cluster, nothing to add – the harness chart creates the namespace
   `rancher-harness-test` and gives the harness the rights to run the test Rancher there (values `deployRancher`); its
   pods must be allowed to run privileged. Or your own Rancher and UI (Tester settings `API`, `TEST_BASE_URL`, with
-  `RANCHER_ENABLED=false`). And the settings below.
+  the Rancher+Liz step turned off). And the settings below.
 
 ## Settings
 
 | Setting | Used by | |
 |---|---|---|
 | `FIGMA_TOKEN` | Figma Designer | Figma personal access token (Settings → Security → Personal access tokens, scope *File content: read*), from an account that can open the linked files. |
-| `RANCHER_ENABLED` | Rancher+Liz | `false` skips deploying the test Rancher (default `true`); then set the Tester's `API` and `TEST_BASE_URL`. |
+| `<AGENT>_ENABLED` | every agent | Added by the harness, e.g. `RANCHER_ENABLED`, `TESTER_ENABLED`: `false` turns the agent's step off by default (it is reported skipped); a run can still turn steps on or off. With `RANCHER_ENABLED=false`, set the Tester's `API` and `TEST_BASE_URL`. |
 | `API`, `TEST_BASE_URL` | Tester | Optional: test against your own Rancher and UI instead – e.g. `https://127.0.0.1.sslip.io` and `https://localhost:8005` (the Tester starts `yarn dev` there from the run's checkout; keep the port free). |
 | `TEST_USERNAME`, `TEST_PASSWORD` | Rancher, Tester | Admin login of the test Rancher, used by the e2e tests. |
 | `GITHUB_TOKEN` | `github` MCP server: Issue Analyst, Implementer, Shell Proposer | Not needed with Copilot runs, which have their own GitHub access. |

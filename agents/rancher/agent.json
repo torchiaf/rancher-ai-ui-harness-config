@@ -9,13 +9,6 @@
   },
   "settings": [
     {
-      "key": "RANCHER_ENABLED",
-      "label": "Deploy the test Rancher",
-      "secret": false,
-      "help": "true (default): deploy – or reuse – a test Rancher with the AI agent on llm-mock. false: skip this step; the Tester then uses its own API and TEST_BASE_URL settings (e.g. your local Rancher and UI).",
-      "required": false
-    },
-    {
       "key": "TEST_USERNAME",
       "label": "Rancher e2e username",
       "secret": false,
