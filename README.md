@@ -45,9 +45,10 @@ orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent
 - A checkout of `rancher/rancher-ai-ui`. By default `../rancher-ai-ui`, next to this repo (`target.path`); the harness's
   `target` setting overrides it. In a cluster the harness clones it and runs `target.setup` (`yarn install
   --frozen-lockfile`) in the fresh checkout.
-- For the e2e tests' Rancher: Docker locally; in a cluster, the chart value `rbac.clusterRules` with the permissions
-  listed in the harness README (`deploy-rancher.sh`) – the test Rancher is a privileged pod in namespace
-  `rancher-harness-test`. And the settings below.
+- For the e2e tests' Rancher: Docker locally; in a cluster, nothing to add – the harness chart creates the namespace
+  `rancher-harness-test` and gives the harness the rights to run the test Rancher there (values `deployRancher`); its
+  pods must be allowed to run privileged. Or your own Rancher and UI (Tester settings `API`, `TEST_BASE_URL`, with
+  `RANCHER_ENABLED=false`). And the settings below.
 
 ## Settings
 
