@@ -3,14 +3,46 @@
   "title": "Deployer",
   "icon": "🚀",
   "rancherIcon": "upload",
-  "description": "Deploys the change's branch to a remote environment. Currently a mock: it reports what it would deploy and changes nothing.",
+  "description": "Deploys a preview of the change: builds the dashboard from the run's branch, serves it in the cluster and opens it through Rancher's service proxy, on the Rancher's own domain. Off by default.",
   "args": {
-    "rerunEnabled": true
+    "rerunEnabled": true,
+    "enabled": false
   },
-  "settings": [],
+  "settings": [
+    {
+      "key": "DEPLOY_RANCHER_URL",
+      "label": "Rancher URL",
+      "secret": false,
+      "help": "The Rancher whose local cluster runs the preview, e.g. https://127.0.0.1.sslip.io. The preview opens through its service proxy and talks to it, with your login.",
+      "required": true
+    },
+    {
+      "key": "DEPLOY_KUBECONFIG",
+      "label": "Kubeconfig",
+      "secret": true,
+      "help": "Kubeconfig of the cluster where the preview runs (Rancher → the cluster → Download KubeConfig), like deploy-branch.sh --kubeconfig. Empty: kubectl's current cluster.",
+      "required": false
+    },
+    {
+      "key": "DEPLOY_KUBE_SERVER",
+      "label": "Kubeconfig server override",
+      "secret": false,
+      "help": "Optional: replaces the kubeconfig's server URL (without TLS verification). In a cluster, where https://127.0.0.1.sslip.io is the pod itself: https://rancher.cattle-system.svc/k8s/clusters/local.",
+      "required": false
+    },
+    {
+      "key": "DEPLOY_NAMESPACE",
+      "label": "Preview namespace",
+      "secret": false,
+      "help": "Where previews are deployed (created when missing). Default: rancher-harness-preview.",
+      "required": false
+    }
+  ],
   "mcp": [],
   "tools": [
-    "git"
+    "git",
+    "yarn",
+    "deploy-preview.sh"
   ],
   "output": {
     "required": [

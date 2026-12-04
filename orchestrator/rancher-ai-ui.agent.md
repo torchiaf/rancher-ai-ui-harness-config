@@ -39,7 +39,7 @@ graph LR
 5. **test** – run `rancher-tester`. If `status` is `fail`, pass its `failures` to the implementer
    and repeat 4–5. **Hard limit: 3 iterations.** After that, stop and report what is still failing.
 6. **publish**, **deploy** and **propose** – once the tests pass, run `rancher-publisher` (it pushes the branch to the
-   developer's fork and opens a draft pull request), `rancher-deployer` (a mock: it deploys nothing) and
+   developer's fork and opens a draft pull request), `rancher-deployer` (only when asked: it deploys a preview of the branch) and
    `rancher-shell-proposer` in parallel (as sub-agents when available). Ask the developer before the publisher pushes
    and before the proposer opens any GitHub issue.
 

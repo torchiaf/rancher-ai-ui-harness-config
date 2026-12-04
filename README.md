@@ -3,7 +3,7 @@
 An AI pipeline that implements GitHub issues of the Rancher AI UI extension
 ([`rancher/rancher-ai-ui`](https://github.com/rancher/rancher-ai-ui)): it reads the issue and its Figma designs, picks
 Rancher components, writes the change with unit and e2e tests, tests it until it passes, then pushes it to your fork
-with a draft pull request, prepares the deployment and proposes reusable components for the Rancher shell.
+with a draft pull request, can deploy a preview of it and proposes reusable components for the Rancher shell.
 
 It is a configuration for [Rancher Harness](https://github.com/torchiaf/rancher-harness), which runs it.
 
@@ -25,7 +25,7 @@ jira  ─┘                         └─► rancher ────────�
 | `implement` | Implementer | Writes the change following the repo's patterns, with Jest and Cypress tests, on a `harness/<issue>-<slug>` branch. |
 | `test` | Tester | Runs lint, l10n, Jest and the build, then Cypress e2e and Playwright visual checks as rancher-ai-ui's CI does: the built extension is served (`yarn serve-pkgs`) and developer-loaded into the Rancher of the `rancher` step, and the tests open that Rancher's dashboard. Failures go back to the Implementer, up to 3 iterations. |
 | `publish` | Publisher | Pushes the tested branch to your fork (`PUSH_REPO`) and opens a draft pull request in `rancher/rancher-ai-ui`. Rerunnable: it never force-pushes, and reuses an open pull request for the branch. |
-| `deploy` | Deployer | A mock: reports what it would deploy. |
+| `deploy` | Deployer | Off by default. Deploys a preview: builds the dashboard from the run's branch for Rancher's service proxy path, serves it with nginx in the cluster and reports `<DEPLOY_RANCHER_URL>/api/v1/namespaces/rancher-harness-preview/services/http:rancher-ai-<branch>:80/proxy/` – on the Rancher's own domain, so it talks to that Rancher with your login. With [`tools/deploy-preview.sh`](./tools/deploy-preview.sh) (from rancher-interrupt-duty's `deploy-branch.sh`). |
 | `propose` | Shell Proposer | Finds UI built from scratch that should become a Rancher shell component, and opens an issue for each one (or drafts them). |
 
 `publish`, `deploy` and `propose` run in parallel, once the tests pass. Steps can be turned off for a run; a step
@@ -38,6 +38,7 @@ turned off also turns off the steps that `require` it: `rancher` requires `test`
 harness.config.json                   steps, loop, limits, runners, run inputs, target repo
 agents/<name>/{SKILL.md,agent.json}   the agents above
 tools/deploy-ai-agent.sh              installs the AI agent with llm-mock into the test Rancher
+tools/deploy-preview.sh               deploys a preview of the run's branch (Deployer)
 mcp/mcp.json                          MCP servers: GitHub, Playwright
 orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent (see below)
 ```
@@ -53,6 +54,8 @@ orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent
   `rancher-harness-test` and gives the harness the rights to run the test Rancher there (values `deployRancher`); its
   pods must be allowed to run privileged. Or your own Rancher and UI (Tester settings `API`, `TEST_BASE_URL`, with
   the Rancher+Liz step turned off). And the settings below.
+- For previews (Deployer, off by default): a kubeconfig of the cluster where they run (`DEPLOY_KUBECONFIG`, like
+  `deploy-branch.sh --kubeconfig`) – or locally, kubectl's current cluster.
 
 ## Settings
 
@@ -62,6 +65,7 @@ orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent
 | `<AGENT>_ENABLED` | every agent | Added by the harness, e.g. `RANCHER_ENABLED`, `TESTER_ENABLED`: `false` turns the agent's step off by default (it is reported skipped); a run can still turn steps on or off. With `RANCHER_ENABLED=false`, set the Tester's `API` and `TEST_BASE_URL`. |
 | `API`, `TEST_BASE_URL` | Tester | Optional: test against your own Rancher and UI instead – e.g. `https://127.0.0.1.sslip.io` and `https://localhost:8005` (the Tester starts `yarn dev` there from the run's checkout; keep the port free). |
 | `TEST_USERNAME`, `TEST_PASSWORD` | Rancher, Tester | Admin login of the test Rancher, used by the e2e tests. |
+| `DEPLOY_RANCHER_URL`, `DEPLOY_KUBECONFIG`, `DEPLOY_KUBE_SERVER`, `DEPLOY_NAMESPACE` | Deployer | The Rancher whose **local** cluster runs the preview, e.g. `https://127.0.0.1.sslip.io`; that cluster's kubeconfig (Rancher → Download KubeConfig); in a cluster, where `127.0.0.1.sslip.io` is the pod itself, its server as seen from the pod, e.g. `https://rancher.cattle-system.svc/k8s/clusters/local`; the previews' namespace (default `rancher-harness-preview`). Turn the Deployer on with `DEPLOYER_ENABLED=true` or per run. |
 | `GITHUB_TOKEN` | `github` MCP server: Issue Analyst, Implementer, Shell Proposer | Not needed with Copilot runs, which have their own GitHub access. |
 | `SHELL_ISSUES_REPO` | Shell Proposer | Where it opens issues (a fork for demos); empty = drafts only. |
 | `SHELL_ISSUES_TOKEN` | Shell Proposer | Optional, with "Issues: write" on that repo. |
