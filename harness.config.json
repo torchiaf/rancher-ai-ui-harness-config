@@ -174,6 +174,14 @@
   },
   "inputs": [
     {
+      "key": "issue",
+      "label": "GitHub issue",
+      "type": "url",
+      "required": true,
+      "placeholder": "https://github.com/rancher/rancher-ai-ui/issues/123",
+      "help": "The issue to implement, read by the Issue Analyst."
+    },
+    {
       "key": "designLinks",
       "label": "Figma links",
       "type": "urls",
@@ -204,8 +212,8 @@
     "hint": "In the target repo pick the \"rancher-ai-ui\" agent (Copilot CLI: /agent, Claude Code: /agents), or ask for it by name."
   },
   "demo": {
-    "issue": "https://github.com/rancher/rancher-ai-ui/issues/342",
     "inputs": {
+      "issue": "https://github.com/rancher/rancher-ai-ui/issues/342",
       "designLinks": [
         "https://www.figma.com/design/AbC123/Liz?node-id=12-345"
       ]

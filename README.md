@@ -28,8 +28,9 @@ jira  ─┘                         └─► rancher ────────�
 | `deploy` | Deployer | A mock: reports what it would deploy. |
 | `propose` | Shell Proposer | Finds UI built from scratch that should become a Rancher shell component, and opens an issue for each one (or drafts them). |
 
-`publish`, `deploy` and `propose` run in parallel, once the tests pass. Besides the issue, a run takes **Figma links** (the
-`designLinks` input) and a **Jira ticket** (the `jira` input).
+`publish`, `deploy` and `propose` run in parallel, once the tests pass. A run's inputs (`inputs` in
+`harness.config.json`, the fields of the New-run form) are the **GitHub issue** (`issue`, required), **Figma links**
+(`designLinks`) and a **Jira ticket** (`jira`); every agent gets all of them.
 
 ```text
 harness.config.json                   steps, loop, limits, runners, run inputs, target repo
@@ -74,7 +75,7 @@ sign-ins from approved clients.
 ```bash
 git clone https://github.com/torchiaf/rancher-harness && cd rancher-harness && npm install
 echo "RANCHER_HARNESS_CONFIG=<path to this repo>/harness.config.json" > .env
-npm start                # dashboard on http://localhost:4848: New run → issue URL (+ Figma links)
+npm start                # dashboard on http://localhost:4848: New run → GitHub issue (+ Figma links, Jira ticket)
 ```
 
 From the command line: `node src/cli.ts run --issue <url> --input designLinks=<figma url> --runner copilot`.
