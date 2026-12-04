@@ -28,7 +28,9 @@ jira  ─┘                         └─► rancher ────────�
 | `deploy` | Deployer | A mock: reports what it would deploy. |
 | `propose` | Shell Proposer | Finds UI built from scratch that should become a Rancher shell component, and opens an issue for each one (or drafts them). |
 
-`publish`, `deploy` and `propose` run in parallel, once the tests pass. A run's inputs (`inputs` in
+`publish`, `deploy` and `propose` run in parallel, once the tests pass. Steps can be turned off for a run; a step
+turned off also turns off the steps that `require` it: `rancher` requires `test`; `test`, `publish` and `deploy` require
+`implement`. A run's inputs (`inputs` in
 `harness.config.json`, the fields of the New-run form) are the **GitHub issue** (`issue`, required), **Figma links**
 (`designLinks`) and a **Jira ticket** (`jira`); every agent gets all of them.
 

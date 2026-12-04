@@ -113,6 +113,9 @@
       "agent": "rancher",
       "dependsOn": [
         "components"
+      ],
+      "requires": [
+        "test"
       ]
     },
     {
@@ -132,6 +135,9 @@
         "design",
         "implement",
         "rancher"
+      ],
+      "requires": [
+        "implement"
       ]
     },
     {
@@ -141,6 +147,9 @@
         "issue",
         "implement",
         "test"
+      ],
+      "requires": [
+        "implement"
       ]
     },
     {
@@ -149,6 +158,9 @@
       "dependsOn": [
         "implement",
         "test"
+      ],
+      "requires": [
+        "implement"
       ]
     },
     {
