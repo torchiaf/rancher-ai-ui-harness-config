@@ -76,6 +76,7 @@
     }
   },
   "mcpConfig": "mcp/mcp.json",
+  "toolsDir": "tools",
   "limits": {
     "maxIterations": 3,
     "stepTimeoutSec": 1800,
@@ -103,6 +104,13 @@
       ]
     },
     {
+      "id": "rancher",
+      "agent": "rancher",
+      "dependsOn": [
+        "components"
+      ]
+    },
+    {
       "id": "implement",
       "agent": "implementer",
       "dependsOn": [
@@ -117,7 +125,8 @@
       "dependsOn": [
         "issue",
         "design",
-        "implement"
+        "implement",
+        "rancher"
       ]
     },
     {

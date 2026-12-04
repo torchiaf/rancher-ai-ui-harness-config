@@ -10,9 +10,9 @@ It is a configuration for [Rancher Harness](https://github.com/torchiaf/rancher-
 ## Pipeline
 
 ```text
-issue ─► design ─► components ─► implement ⇄ test ─┬─► publish
-                                                     ├─► deploy
-                                                     └─► propose
+issue ─► design ─► components ─┬─► implement ⇄ test ─┬─► publish
+                               └─► rancher ────────┘ ├─► deploy
+                                                      └─► propose
 ```
 
 | Step | Agent | What it does |
@@ -20,8 +20,9 @@ issue ─► design ─► components ─► implement ⇄ test ─┬─► pub
 | `issue` | Issue Analyst | Reads the GitHub issue and the issues and specs it links; extracts acceptance criteria, design links and affected areas. Stops the run when it can't read them. |
 | `design` | Figma Designer | Reads the linked Figma frames and maps them to Rancher components, CSS variables and i18n copy. |
 | `components` | Storybook Scout | Finds reusable components in the Rancher Storybook and in `rancher-ai-ui`. |
+| `rancher` | Rancher+Liz | Provides the Rancher the change is tested against, in parallel with the Implementer: creates it (or reuses it when it is up) with the harness's `deploy-rancher.sh`, and installs the AI agent with **llm-mock** as its LLM with [`tools/deploy-ai-agent.sh`](./tools/deploy-ai-agent.sh) – as rancher-ai-ui's CI does, so `cy.enqueueLLMResponse` controls the answers. |
 | `implement` | Implementer | Writes the change following the repo's patterns, with Jest and Cypress tests, on a `harness/<issue>-<slug>` branch. |
-| `test` | Tester | Runs lint, l10n, Jest, the build, Cypress e2e and Playwright visual checks. Failures go back to the Implementer, up to 3 iterations. |
+| `test` | Tester | Runs lint, l10n, Jest and the build, then Cypress e2e and Playwright visual checks as rancher-ai-ui's CI does: the built extension is served (`yarn serve-pkgs`) and developer-loaded into the Rancher of the `rancher` step, and the tests open that Rancher's dashboard. Failures go back to the Implementer, up to 3 iterations. |
 | `publish` | Publisher | Pushes the tested branch to your fork (`PUSH_REPO`) and opens a draft pull request in `rancher/rancher-ai-ui`. Not rerunnable from its card: it pushes. |
 | `deploy` | Deployer | A mock: reports what it would deploy. |
 | `propose` | Shell Proposer | Finds UI built from scratch that should become a Rancher shell component, and opens an issue for each one (or drafts them). |
@@ -32,6 +33,7 @@ issue ─► design ─► components ─► implement ⇄ test ─┬─► pub
 ```text
 harness.config.json                   steps, loop, limits, runners, run inputs, target repo
 agents/<name>/{SKILL.md,agent.json}   the agents above
+tools/deploy-ai-agent.sh              installs the AI agent with llm-mock into the test Rancher
 mcp/mcp.json                          MCP servers: GitHub, Playwright
 orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent (see below)
 ```
@@ -43,16 +45,18 @@ orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent
 - A checkout of `rancher/rancher-ai-ui`. By default `../rancher-ai-ui`, next to this repo (`target.path`); the harness's
   `target` setting overrides it. In a cluster the harness clones it and runs `target.setup` (`yarn install
   --frozen-lockfile`) in the fresh checkout.
-- A Rancher instance for the e2e tests, and the settings below.
+- For the e2e tests' Rancher: Docker locally; in a cluster, the chart value `rbac.clusterRules` with the permissions
+  listed in the harness README (`deploy-rancher.sh`) – the test Rancher is a privileged pod in namespace
+  `rancher-harness-test`. And the settings below.
 
 ## Settings
 
 | Setting | Used by | |
 |---|---|---|
 | `FIGMA_TOKEN` | Figma Designer | Figma personal access token (Settings → Security → Personal access tokens, scope *File content: read*), from an account that can open the linked files. |
-| `API` | Tester | Rancher backend the e2e tests run against. |
-| `TEST_BASE_URL` | Tester | The UI under test (the dev server it starts). |
-| `TEST_USERNAME`, `TEST_PASSWORD` | Tester | Rancher login for the e2e tests. |
+| `RANCHER_ENABLED` | Rancher+Liz | `false` skips deploying the test Rancher (default `true`); then set the Tester's `API` and `TEST_BASE_URL`. |
+| `API`, `TEST_BASE_URL` | Tester | Optional: test against your own Rancher and UI instead – e.g. `https://127.0.0.1.sslip.io` and `https://localhost:8005` (the Tester starts `yarn dev` there from the run's checkout; keep the port free). |
+| `TEST_USERNAME`, `TEST_PASSWORD` | Rancher, Tester | Admin login of the test Rancher, used by the e2e tests. |
 | `GITHUB_TOKEN` | `github` MCP server: Issue Analyst, Implementer, Shell Proposer | Not needed with Copilot runs, which have their own GitHub access. |
 | `SHELL_ISSUES_REPO` | Shell Proposer | Where it opens issues (a fork for demos); empty = drafts only. |
 | `SHELL_ISSUES_TOKEN` | Shell Proposer | Optional, with "Issues: write" on that repo. |

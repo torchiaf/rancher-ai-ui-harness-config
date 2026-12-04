@@ -10,17 +10,17 @@
   "settings": [
     {
       "key": "API",
-      "label": "Rancher URL for e2e",
+      "label": "Rancher URL (server)",
       "secret": false,
-      "help": "Rancher backend the e2e and visual checks run against (the dev server proxies to it), e.g. https://localhost or https://172.17.0.1. The tester uses exactly this URL.",
-      "required": true
+      "help": "Optional, with the UI URL below: the Rancher the e2e and visual checks run against instead of the test Rancher of the Rancher+Liz step, e.g. https://127.0.0.1.sslip.io. Used exactly as is.",
+      "required": false
     },
     {
       "key": "TEST_BASE_URL",
-      "label": "UI under test",
+      "label": "UI URL",
       "secret": false,
-      "required": true,
-      "help": "URL the e2e and visual checks open. The local dev server (`yarn dev`, started against the Rancher URL above) is always https://localhost:8005; or the URL of a Rancher where the extension is already installed."
+      "help": "Optional, with the Rancher URL above: the UI the e2e and visual checks open. A localhost URL (e.g. https://localhost:8005) is the dev server the Tester starts from the run's checkout against that Rancher (keep the port free); any other URL is a UI already serving the change.",
+      "required": false
     },
     {
       "key": "TEST_USERNAME",

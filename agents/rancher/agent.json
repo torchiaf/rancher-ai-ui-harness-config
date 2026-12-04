@@ -1,0 +1,46 @@
+{
+  "name": "rancher",
+  "title": "Rancher+Liz",
+  "icon": "🐮",
+  "rancherIcon": "cluster",
+  "description": "Provides the Rancher the change is tested against: creates it (or reuses it when it is up) and installs the AI agent with llm-mock as its LLM.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [
+    {
+      "key": "RANCHER_ENABLED",
+      "label": "Deploy the test Rancher",
+      "secret": false,
+      "help": "true (default): deploy – or reuse – a test Rancher with the AI agent on llm-mock. false: skip this step; the Tester then uses its own API and TEST_BASE_URL settings (e.g. your local Rancher and UI).",
+      "required": false
+    },
+    {
+      "key": "TEST_USERNAME",
+      "label": "Rancher e2e username",
+      "secret": false,
+      "help": "Admin username of the test Rancher (and the e2e login).",
+      "required": true
+    },
+    {
+      "key": "TEST_PASSWORD",
+      "label": "Rancher e2e password",
+      "secret": true,
+      "help": "Admin password of the test Rancher (and the e2e login).",
+      "required": true
+    }
+  ],
+  "mcp": [],
+  "tools": [
+    "deploy-rancher.sh",
+    "deploy-ai-agent.sh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "api",
+      "kubeconfig"
+    ]
+  }
+}

@@ -23,7 +23,7 @@ not with file search, which skips git-ignored folders such as `node_modules`. On
 | l10n    | `yarn lint-l10n`                                                        | yes |
 | unit    | `yarn test:ci`                                                          | yes |
 | build   | `yarn build-pkg rancher-ai-ui`                                          | yes |
-| e2e     | `API=$API TEST_SKIP=setup,global-ui yarn cypress:run --config video=false,screenshotOnRunFailure=false --spec <specs>` | when `API` is set |
+| e2e     | `API=<api> TEST_SKIP=setup,global-ui yarn cypress:run --config video=false,screenshotOnRunFailure=false --spec <specs>` | yes |
 | visual  | Playwright MCP: open the feature, screenshot, compare with Figma frames | when design frames exist |
 
 ### No visible browser
@@ -36,32 +36,67 @@ launch other browsers yourself.
 
 - Cypress via `@rancher/cypress` (`rancher-cypress run`). Specs: `cypress/e2e/tests/features/**`. Page objects:
   `cypress/e2e/po`.
-- **What to test against comes from this agent's settings**, which you receive as environment variables – use them
-  as is: `API` (the Rancher backend), `TEST_BASE_URL` (the UI under test), `TEST_USERNAME`, `TEST_PASSWORD`. These are
-  the variables `@rancher/cypress` reads.
+- **What to test against – one of two ways:**
+  - **Your settings `API` and `TEST_BASE_URL` are both set** (in your environment): use them exactly as they are – the
+    Rancher at `API`, the UI at `TEST_BASE_URL`; the test environment in the upstream artifacts is ignored (it is
+    usually skipped then).
+    1. `curl -sk "$API/ping"` must answer `pong`.
+    2. If `TEST_BASE_URL` is a `localhost` URL, it is the dev server: start it from this checkout against `API`, on
+       the port of `TEST_BASE_URL` – `API="$API" yarn dev` (if the port is taken by another process, report `blocked`
+       naming it: it would serve other code). Wait until `TEST_BASE_URL` answers. Any other URL is a UI that already
+       serves the change: start nothing.
+    3. Run the specs as in step 5 below. Do not build, serve or register the extension.
+  - **Otherwise – as rancher-ai-ui's CI does it** (`.github/actions/e2e-tests`): the built extension is served from
+    this checkout and developer-loaded into the test environment in the upstream artifacts – a Rancher whose AI agent
+    answers through llm-mock, so `cy.enqueueLLMResponse` controls the answers – and Cypress opens that Rancher's own
+    dashboard. Do not use `yarn dev`. Set, before anything below:
+  ```bash
+  export API=<api> KUBECONFIG=<kubeconfig> TEST_BASE_URL=<api>/dashboard PATH="$HOME/.local/bin:$PATH"
+  ```
+  `TEST_USERNAME` and `TEST_PASSWORD` are already in your environment. These are the variables `@rancher/cypress` reads.
   1. `curl -sk "$API/ping"` must answer `pong`.
-  2. If `TEST_BASE_URL` is the local dev server (a `localhost` URL), start it against the backend:
-     `API="$API" yarn dev`, and wait until `TEST_BASE_URL` answers. Otherwise `TEST_BASE_URL` is an already deployed
-     UI: do not start anything.
-  3. Run the specs: `TEST_SKIP=setup,global-ui yarn cypress:run --config video=false,screenshotOnRunFailure=false --spec <specs>` (the variables above are
-     already in the environment). No videos and no screenshots: nobody watches them in an unattended run.
+  2. Build the extension (the `build` check above does it): `yarn build-pkg rancher-ai-ui`.
+  3. Serve it: `PORT=<port> nohup yarn serve-pkgs > /tmp/serve-pkgs.log 2>&1 &`, on a free port (8080 unless it is
+     taken), and wait until `curl -sf http://127.0.0.1:<port>/` answers – it lists the built package (`name`,
+     `version`, `main`).
+  4. Register it in the test Rancher, as `.github/scripts/register-extension.sh` does (run that script with
+     `<port> "$KUBECONFIG"` if `python3` is available, otherwise apply the same UIPlugin yourself with `kubectl`):
+     ```yaml
+     apiVersion: catalog.cattle.io/v1
+     kind: UIPlugin
+     metadata: { name: <name>-<version>, namespace: cattle-ui-plugin-system }
+     spec:
+       plugin:
+         name: <name>-developer-load
+         version: "<version>"
+         endpoint: http://127.0.0.1:<port>/<name>-<version>/<main>
+         noCache: true
+         metadata: { direct: "true", catalog.cattle.io/ui-extensions-version: ">= 3" }
+     ```
+     The browser loads the bundle from that endpoint, so it must be `127.0.0.1` – the browser runs next to you (here
+     or in the browser sidecar, which shares this network).
+  5. Run the specs: `TEST_SKIP=setup,global-ui TEST_TIMEOUT=60000 yarn cypress:run --config video=false,screenshotOnRunFailure=false --spec <specs>`
+     (the variables above are already in the environment). No videos and no screenshots: nobody watches them in an
+     unattended run.
      **When `BROWSER_SIDECAR_URL` is set** (e.g. in a Kubernetes deployment), browsers are not installed here: run the
      specs in the browser sidecar with the bundled `browser-sidecar.ts` (path under *Bundled tools*), exactly so:
-     `node <browser-sidecar.ts path> run --cwd "$PWD" -- env TEST_SKIP=setup,global-ui CYPRESS_CACHE_FOLDER="$HOME/.cache/Cypress" node_modules/.bin/rancher-cypress run --config video=false,screenshotOnRunFailure=false --spec <specs>`.
-     It shares this checkout and network, so it reaches the dev server you started; your environment is passed along.
-     The sidecar has no `yarn` – hence `rancher-cypress` (what `yarn cypress:run` runs) – and `CYPRESS_CACHE_FOLDER`
-     points it to the Cypress binary `yarn install` downloaded here.
+     `node <browser-sidecar.ts path> run --cwd "$PWD" -- env TEST_SKIP=setup,global-ui TEST_TIMEOUT=60000 CYPRESS_CACHE_FOLDER="$HOME/.cache/Cypress" node_modules/.bin/rancher-cypress run --config video=false,screenshotOnRunFailure=false --spec <specs>`.
+     It shares this checkout and network, so it reaches the package server you started; your environment is passed
+     along. The sidecar has no `yarn` – hence `rancher-cypress` (what `yarn cypress:run` runs) – and
+     `CYPRESS_CACHE_FOLDER` points it to the Cypress binary `yarn install` downloaded here.
      Check it first with `node <browser-sidecar.ts path> status`.
+  6. Stop the package server when the checks are done.
   Never replace `API` or `TEST_BASE_URL` with another URL (`https://localhost`, a container you found with
   `docker ps`, …), even if it looks equivalent. Report the `API` and `TEST_BASE_URL` you used in `checks`/`summary`.
-- If a setting is missing, `API` does not answer `pong`, `TEST_BASE_URL` does not answer, or the login with
-  `TEST_USERNAME` / `TEST_PASSWORD` fails, report
-  `"status": "blocked"` with the URL and the exact error, and say to fix the Tester settings. Never start, look for or
-  switch to another Rancher (no `docker ps`, no install scripts), and never report `e2e` as `pass` without running it.
+- If neither your settings nor the upstream artifacts give a Rancher (`api`, `kubeconfig`), `API` does not answer `pong`,
+  `TEST_BASE_URL` does not answer, the extension cannot be
+  served or registered, or the login with `TEST_USERNAME` / `TEST_PASSWORD` fails, report `"status": "blocked"` with
+  the URL and the exact error. Never start, look for or switch to another Rancher (no `docker ps`, no install scripts),
+  and never report `e2e` as `pass` without running it.
 
 ### Visual check (Playwright)
 
-With the Playwright MCP server (`@playwright/mcp`): navigate to `TEST_BASE_URL` (see above), open the chat (Alt+K), reproduce the
+With the Playwright MCP server (`@playwright/mcp`): navigate to `TEST_BASE_URL` (as set above), open the chat (Alt+K), reproduce the
 feature, take screenshots, and compare them with the Figma screenshots from the design spec. Report
 concrete differences (spacing, color variable, missing state) – not "looks different".
 
