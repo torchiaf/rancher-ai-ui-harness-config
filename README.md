@@ -23,7 +23,7 @@ issue ─► design ─► components ─┬─► implement ⇄ test ─┬─�
 | `rancher` | Rancher+Liz | Provides the Rancher the change is tested against, in parallel with the Implementer: creates it (or reuses it when it is up) with the harness's `deploy-rancher.sh`, and installs the AI agent with **llm-mock** as its LLM with [`tools/deploy-ai-agent.sh`](./tools/deploy-ai-agent.sh) – as rancher-ai-ui's CI does, so `cy.enqueueLLMResponse` controls the answers. |
 | `implement` | Implementer | Writes the change following the repo's patterns, with Jest and Cypress tests, on a `harness/<issue>-<slug>` branch. |
 | `test` | Tester | Runs lint, l10n, Jest and the build, then Cypress e2e and Playwright visual checks as rancher-ai-ui's CI does: the built extension is served (`yarn serve-pkgs`) and developer-loaded into the Rancher of the `rancher` step, and the tests open that Rancher's dashboard. Failures go back to the Implementer, up to 3 iterations. |
-| `publish` | Publisher | Pushes the tested branch to your fork (`PUSH_REPO`) and opens a draft pull request in `rancher/rancher-ai-ui`. Not rerunnable from its card: it pushes. |
+| `publish` | Publisher | Pushes the tested branch to your fork (`PUSH_REPO`) and opens a draft pull request in `rancher/rancher-ai-ui`. Rerunnable: it never force-pushes, and reuses an open pull request for the branch. |
 | `deploy` | Deployer | A mock: reports what it would deploy. |
 | `propose` | Shell Proposer | Finds UI built from scratch that should become a Rancher shell component, and opens an issue for each one (or drafts them). |
 

@@ -56,8 +56,9 @@ launch other browsers yourself.
   `TEST_USERNAME` and `TEST_PASSWORD` are already in your environment. These are the variables `@rancher/cypress` reads.
   1. `curl -sk "$API/ping"` must answer `pong`.
   2. Build the extension (the `build` check above does it): `yarn build-pkg rancher-ai-ui`.
-  3. Serve it: `PORT=<port> nohup yarn serve-pkgs > /tmp/serve-pkgs.log 2>&1 &`, on a free port (8080 unless it is
-     taken), and wait until `curl -sf http://127.0.0.1:<port>/` answers – it lists the built package (`name`,
+  3. Serve it, and keep its process id:
+     `PORT=<port> nohup yarn serve-pkgs > /tmp/serve-pkgs.log 2>&1 & echo $! > /tmp/serve-pkgs.pid` – on a
+     free port (8080 unless `curl -s http://127.0.0.1:8080/` answers), and wait until `curl -sf http://127.0.0.1:<port>/` answers – it lists the built package (`name`,
      `version`, `main`).
   4. Register it in the test Rancher, as `.github/scripts/register-extension.sh` does (run that script with
      `<port> "$KUBECONFIG"` if `python3` is available, otherwise apply the same UIPlugin yourself with `kubectl`):
@@ -85,7 +86,10 @@ launch other browsers yourself.
      along. The sidecar has no `yarn` – hence `rancher-cypress` (what `yarn cypress:run` runs) – and
      `CYPRESS_CACHE_FOLDER` points it to the Cypress binary `yarn install` downloaded here.
      Check it first with `node <browser-sidecar.ts path> status`.
-  6. Stop the package server when the checks are done.
+  6. When the checks are done, stop the package server: read its id (`cat /tmp/serve-pkgs.pid`), then run
+     `pkill -P <id>; kill <id>` with that number written out (`yarn` started the server as its child; the shell tool
+     only accepts `kill` with a literal number, not `$(…)`). Never kill other `serve-pkgs` processes: they may be
+     another run's. Then delete the UIPlugin (`kubectl -n cattle-ui-plugin-system delete uiplugin <name>-<version>`).
   Never replace `API` or `TEST_BASE_URL` with another URL (`https://localhost`, a container you found with
   `docker ps`, …), even if it looks equivalent. Report the `API` and `TEST_BASE_URL` you used in `checks`/`summary`.
 - If neither your settings nor the upstream artifacts give a Rancher (`api`, `kubeconfig`), `API` does not answer `pong`,

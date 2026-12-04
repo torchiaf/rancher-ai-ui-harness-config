@@ -5,7 +5,7 @@
   "rancherIcon": "git",
   "description": "Pushes the tested branch to a fork on GitHub and opens a draft pull request for it in rancher/rancher-ai-ui.",
   "args": {
-    "rerunEnabled": false
+    "rerunEnabled": true
   },
   "settings": [
     {
