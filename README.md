@@ -17,14 +17,14 @@ jira  ─┘                         └─► rancher ────────�
 
 | Step | Agent | What it does |
 |---|---|---|
-| `issue` | Issue Analyst | Reads the GitHub issue and the issues and specs it links; extracts acceptance criteria, design links and affected areas. Stops the run when it can't read them. |
+| `issue` | Issue Analyst | Reads the GitHub issue and the issues and specs it links; extracts acceptance criteria, design links and affected areas, and finds an open pull request already working on it (e.g. from an earlier run). Stops the run when it can't read them. |
 | `jira` | Jira Analyst | A mock, in parallel with `issue`: reports the Jira ticket (the `jira` input) it would analyse. |
 | `design` | Figma Designer | Reads the linked Figma frames and maps them to Rancher components, CSS variables and i18n copy. |
 | `components` | Storybook Scout | Finds reusable components in the Rancher Storybook and in `rancher-ai-ui`. |
 | `rancher` | Rancher+Liz | Provides the Rancher the change is tested against, in parallel with the Implementer: creates it (or reuses it when it is up) with the harness's `deploy-rancher.sh`, and installs the AI agent with **llm-mock** as its LLM with [`tools/deploy-ai-agent.sh`](./tools/deploy-ai-agent.sh) – as rancher-ai-ui's CI does, so `cy.enqueueLLMResponse` controls the answers. |
-| `implement` | Implementer | Writes the change following the repo's patterns, with Jest and Cypress tests, on a `harness/<issue>-<slug>` branch. |
+| `implement` | Implementer | Writes the change following the repo's patterns, with Jest and Cypress tests, on a `harness/<issue>-<slug>` branch – or, when the issue already has an open pull request, on that pull request's branch, on top of its changes. |
 | `test` | Tester | Runs lint, l10n, Jest and the build, then Cypress e2e and Playwright visual checks as rancher-ai-ui's CI does: the built extension is served (`yarn serve-pkgs`) and developer-loaded into the Rancher of the `rancher` step, and the tests open that Rancher's dashboard. Failures go back to the Implementer, up to 3 iterations. |
-| `publish` | Publisher | Pushes the tested branch to your fork (`PUSH_REPO`) and opens a draft pull request in `rancher/rancher-ai-ui`. Rerunnable: it never force-pushes, and reuses an open pull request for the branch. |
+| `publish` | Publisher | Pushes the tested branch to your fork (`PUSH_REPO`) and opens a draft pull request in `rancher/rancher-ai-ui` – or pushes to the existing pull request's branch, which then gets the new commits. Rerunnable: it never force-pushes, and reuses an open pull request for the branch. |
 | `deploy` | Deployer | Off by default. Deploys a preview: builds the dashboard from the run's branch for Rancher's service proxy path, serves it with nginx in the cluster and reports `<DEPLOY_RANCHER_URL>/api/v1/namespaces/rancher-harness-preview/services/http:rancher-ai-<branch>:80/proxy/` – on the Rancher's own domain, so it talks to that Rancher with your login. With [`tools/deploy-preview.sh`](./tools/deploy-preview.sh) (from rancher-interrupt-duty's `deploy-branch.sh`). |
 | `propose` | Shell Proposer | Finds UI built from scratch that should become a Rancher shell component, and opens an issue for each one (or drafts them). |
 

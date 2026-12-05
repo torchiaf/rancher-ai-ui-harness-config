@@ -20,7 +20,8 @@
       "summary",
       "acceptanceCriteria",
       "designLinks",
-      "uiKeywords"
+      "uiKeywords",
+      "existingPullRequest"
     ]
   }
 }

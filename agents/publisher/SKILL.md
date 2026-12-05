@@ -27,7 +27,11 @@ Anything that is not a GitHub repository is a `blocked` setting.
 
 ## Push
 
-- Push to the fork only, never to `rancher/rancher-ai-ui`, and never force:
+- **An existing pull request** (`existingPullRequest` in the issue brief, continued by the change: the branch is its
+  `headBranch`): push to **its** branch, so the pull request gets the new commits – to its `headRepo`, which must be
+  the fork: `git push "https://github.com/$FORK.git" "HEAD:refs/heads/<headBranch>"`. If its `headRepo` is not the
+  fork, you cannot push there: report `blocked`, saying which repository and branch the pull request uses.
+- Otherwise, push to the fork only, never to `rancher/rancher-ai-ui`, and never force:
   `git push "https://github.com/$FORK.git" "HEAD:refs/heads/<branch>"`.
 - Authentication: when `PUSH_TOKEN` is set, pass it as a header without printing it:
   `git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 -w0)" push …`
@@ -38,7 +42,7 @@ Anything that is not a GitHub repository is a `blocked` setting.
 
 ## Draft pull request
 
-1. If an open pull request already exists for the branch
+1. If the change continued an existing pull request, or an open pull request already exists for the branch
    (`gh pr list --repo rancher/rancher-ai-ui --head <fork owner>:<branch> --state open --json number,url`, where the fork
    owner is the part of `$FORK` before the `/`), the push updated it: report it.
 2. Otherwise open one: `gh pr create --repo rancher/rancher-ai-ui --draft --head <fork owner>:<branch>

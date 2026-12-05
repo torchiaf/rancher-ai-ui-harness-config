@@ -22,7 +22,13 @@ not with file search, which skips git-ignored folders such as `node_modules`. On
    - `git log --oneline -20 -- <affected area>` and the related PRs from the brief
      (e.g. PR #342 "Support delete actions" is a full feature footprint).
    - Sibling components in the same folder.
-4. Create/stay on a branch: `harness/<issue-number>-<slug>` (never commit to `main`; see **Commit** below).
+4. The branch (never commit to `main`; see **Commit** below):
+   - **The issue brief reports an `existingPullRequest`:** continue it. On iteration 1, unless you are already on its
+     `headBranch`, check it out from its `headRepo`:
+     `git fetch https://github.com/<headRepo>.git <headBranch> && git checkout -B <headBranch> FETCH_HEAD`
+     (stash and re-apply uncommitted changes first, if any). Build on its code: keep what it already does, change only
+     what the issue still needs, and add your commits on top. Never rewrite its history.
+   - **Otherwise:** create or stay on `harness/<issue-number>-<slug>`.
 
 ## Repository conventions
 
@@ -72,7 +78,8 @@ Fix what you broke. Do not run the full e2e suite yourself.
 
 ## Commit (mandatory)
 
-Once the validation above passes, commit your work on the `harness/<issue-number>-<slug>` branch:
+Once the validation above passes, commit your work on the branch (the existing pull request's, or
+`harness/<issue-number>-<slug>`):
 
 - One commit per iteration: `git add -A` the files you changed (including tests, specs and l10n), then
   `git commit -m "<imperative summary> (#<issue-number>)"`. On later iterations use a message like
@@ -86,12 +93,15 @@ Once the validation above passes, commit your work on the `harness/<issue-number
 
 ## Output
 
+`continuedPullRequest` is the number of the existing pull request you built on, or `null`.
+
 ```json
 {
   "status": "done",
   "summary": "…",
   "branch": "harness/123-confirmation-dialog",
   "commit": "3f7c471",
+  "continuedPullRequest": null,
   "changedFiles": ["pkg/rancher-ai-ui/components/message/Confirmation.vue", "cypress/e2e/po/message.po.ts", "cypress/e2e/tests/features/message/confirmation.spec.ts"],
   "testsAdded": ["pkg/rancher-ai-ui/components/message/__tests__/Confirmation.test.ts"],
   "e2eSpecs": ["cypress/e2e/tests/features/message/confirmation.spec.ts"],

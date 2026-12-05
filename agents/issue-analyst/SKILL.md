@@ -37,6 +37,16 @@ extension (`rancher/rancher-ai-ui`, formerly `rancher-sandbox/rancher-ai-ui`).
 - **Related PRs**: search merged PRs touching the same area
   (`gh pr list -R rancher/rancher-ai-ui --state merged --search "<keyword>" -L 5`) – they are the
   best source of existing patterns.
+- **Existing pull request**: an **open** pull request already working on this issue (e.g. from an earlier run), so the
+  change continues it instead of starting over. Look for:
+  - pull requests linked to the issue: `gh issue view <url> --json closedByPullRequestsReferences` (or `issue_read`
+    `closed_by_pull_requests`);
+  - open pull requests that mention it: `gh pr list -R rancher/rancher-ai-ui --state open --search "<issue number> in:body"`
+    and `--search "head:harness/<issue number>-"`.
+  For the one that matches (open, and about this issue – not just a mention), read
+  `gh pr view <number> -R rancher/rancher-ai-ui --json number,url,title,isDraft,headRefName,headRefOid,headRepository,headRepositoryOwner`
+  and report it as `existingPullRequest` (`headRepo` as `owner/repo`). Several matches: take the most recently updated
+  and list the others in `openQuestions`. None: `null`.
 - **Risks / open questions**: anything ambiguous. Do not invent requirements – flag them.
 
 ## Rules
@@ -61,6 +71,15 @@ Write the artifact JSON requested in the output contract with at least:
   "affectedAreas": ["pkg/rancher-ai-ui/components/message"],
   "uiKeywords": ["RcButton"],
   "relatedPRs": [],
+  "existingPullRequest": {
+    "number": 381,
+    "url": "https://github.com/rancher/rancher-ai-ui/pull/381",
+    "title": "…",
+    "draft": true,
+    "headRepo": "torchiaf/rancher-ai-ui",
+    "headBranch": "harness/123-confirmation-dialog",
+    "headSha": "3f7c471…"
+  },
   "openQuestions": []
 }
 ```
