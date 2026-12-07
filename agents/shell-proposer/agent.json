@@ -1,30 +1,17 @@
 {
   "name": "shell-proposer",
   "title": "Shell Proposer",
-  "icon": "🧩",
+  "icon": "\ud83e\udde9",
   "rancherIcon": "github",
-  "description": "Finds UI built from scratch for this change that is worth turning into a generic component of the Rancher shell, and opens a GitHub issue for each one in rancher/dashboard (or drafts them).",
+  "description": "Finds what the Rancher shell is missing for this change – generic components built from scratch, and shell APIs or behaviour it had to work around – and hands each need to the Rancher Shell Adapter harness, which implements it in rancher/dashboard with a pull request.",
   "args": {
     "rerunEnabled": true
   },
-  "settings": [
-    {
-      "key": "SHELL_ISSUES_REPO",
-      "label": "Repository for shell component issues",
-      "help": "owner/repo where the issues are opened, e.g. rancher/dashboard – use a fork for demos. Empty: the issues are only drafted in the report."
-    },
-    {
-      "key": "SHELL_ISSUES_TOKEN",
-      "label": "GitHub token for shell component issues",
-      "secret": true,
-      "help": "Token with \"Issues: write\" on that repository. Empty: the agent uses its existing `gh` login."
-    }
-  ],
+  "settings": [],
   "mcp": [
-    "github"
+    "rancher-shell-adapter-harness"
   ],
   "tools": [
-    "gh",
     "git"
   ],
   "output": {

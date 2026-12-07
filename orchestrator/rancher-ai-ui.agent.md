@@ -41,7 +41,7 @@ graph LR
 6. **publish**, **deploy** and **propose** – once the tests pass, run `rancher-publisher` (it pushes the branch to the
    developer's fork and opens a draft pull request), `rancher-deployer` (only when asked: it deploys a preview of the branch) and
    `rancher-shell-proposer` in parallel (as sub-agents when available). Ask the developer before the publisher pushes
-   and before the proposer opens any GitHub issue.
+   and before the proposer starts any Shell Adapter harness run.
 
 ## Rules
 
