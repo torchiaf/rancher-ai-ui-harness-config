@@ -52,8 +52,8 @@ orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent
 - A checkout of `rancher/rancher-ai-ui`. By default `../rancher-ai-ui`, next to this repo (`target.path`); the harness's
   `target` setting overrides it. In a cluster the harness clones it and runs `target.setup` (`yarn install
   --frozen-lockfile`) in the fresh checkout.
-- For the e2e tests' Rancher: Docker locally; in a cluster, nothing to add – the harness chart creates the namespace
-  `rancher-harness-test` and gives the harness the rights to run the test Rancher there (values `deployRancher`); its
+- For the e2e tests' Rancher: Docker locally; in a cluster, install the harness chart with `--set deployRancher.enabled=true`: it
+  creates the namespace `rancher-harness-test` and gives the harness the rights to run the test Rancher there; its
   pods must be allowed to run privileged. Or your own Rancher and UI (Tester settings `API`, `TEST_BASE_URL`, with
   the Rancher+Liz step turned off). And the settings below.
 - For previews (Deployer, off by default): a kubeconfig of the cluster where they run (`DEPLOY_KUBECONFIG`, like
@@ -94,6 +94,7 @@ Install the harness chart with this repository as its configuration and your set
 ```bash
 helm install harness oci://ghcr.io/torchiaf/charts/rancher-harness --version <x.y.z> -n rancher-harness --create-namespace \
   --set config.git.url=https://github.com/torchiaf/rancher-ai-ui-harness-config \
+  --set deployRancher.enabled=true \
   --set-file settingsFile=<rancher-harness>/harness.settings.json
 ```
 
