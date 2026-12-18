@@ -3,7 +3,7 @@
   "title": "Publisher",
   "icon": "📤",
   "rancherIcon": "git",
-  "description": "Pushes the tested branch to a fork on GitHub and opens a draft pull request for it in rancher/rancher-ai-ui.",
+  "description": "Pushes the tested branch to a fork on GitHub and opens a draft pull request for it in rancher/rancher-ai-ui, with the recordings of the change working embedded.",
   "args": {
     "rerunEnabled": true
   },
@@ -18,7 +18,7 @@
       "key": "PUSH_TOKEN",
       "label": "GitHub token for the fork",
       "secret": true,
-      "help": "Token with \"Contents: write\" on the fork and permission to open pull requests on rancher/rancher-ai-ui (a classic token with public_repo). Empty: the agent uses its existing `gh` login."
+      "help": "Token with \"Contents: write\" on the fork (the branch, and the recordings on its harness-media branch) and permission to open pull requests on rancher/rancher-ai-ui (a classic token with public_repo). Empty: the agent uses its existing `gh` login."
     }
   ],
   "mcp": [],

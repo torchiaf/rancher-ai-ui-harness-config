@@ -86,7 +86,7 @@ launch other browsers yourself.
      along. The sidecar has no `yarn` – hence `rancher-cypress` (what `yarn cypress:run` runs) – and
      `CYPRESS_CACHE_FOLDER` points it to the Cypress binary `yarn install` downloaded here.
      Check it first with `node <browser-sidecar.ts path> status`.
-  6. When the checks are done, stop the package server: read its id (`cat /tmp/serve-pkgs.pid`), then run
+  6. When the checks are done – and, when they all passed, the recordings below are made – stop the package server: read its id (`cat /tmp/serve-pkgs.pid`), then run
      `pkill -P <id>; kill <id>` with that number written out (`yarn` started the server as its child; the shell tool
      only accepts `kill` with a literal number, not `$(…)`). Never kill other `serve-pkgs` processes: they may be
      another run's. Then delete the UIPlugin (`kubectl -n cattle-ui-plugin-system delete uiplugin <name>-<version>`).
@@ -103,6 +103,25 @@ launch other browsers yourself.
 With the Playwright MCP server (`@playwright/mcp`): navigate to `TEST_BASE_URL` (as set above), open the chat (Alt+K), reproduce the
 feature, take screenshots, and compare them with the Figma screenshots from the design spec. Report
 concrete differences (spacing, color variable, missing state) – not "looks different".
+
+### Recordings of the change working
+
+Only when **every** check passed and every criterion is covered – a failing attempt is never recorded: record the
+change in action for its pull request, before you stop the package server, in the same UI as the e2e run
+(`TEST_BASE_URL`, with the extension loaded). In the Playwright MCP browser, at 1280×800, logged in with
+`TEST_USERNAME` / `TEST_PASSWORD`:
+
+1. For each user-visible acceptance criterion (one recording can show several when they are one flow): open the page
+   where it starts and start recording with the bundled `screen-record.ts` (path under *Bundled tools*):
+   `node <screen-record.ts path> start <run directory>/media/<n> --match <host of TEST_BASE_URL>`.
+2. Do what a user does to see it – open the chat (Alt+K), type, click – at a human pace: wait a second after each
+   action, and end on the result, visible for two seconds. Under a minute; the GIF under about 10 MB.
+3. Stop: `node <screen-record.ts path> stop <run directory>/media/<n> <name>` – it prints the `.gif` and `.webm`.
+4. Take a screenshot of the result (Playwright MCP) and save it as `<run directory>/media/<n>/<name>.png`.
+
+Never record a secret (a token or password field's value). Nothing to show in the UI (`e2eSpecs` empty, a change with
+no visible effect): no recordings, and say so. The recorder cannot attach to the browser: the screenshots alone, and
+say so. Recording failures never fail the checks.
 
 ### Acceptance criteria
 
@@ -121,6 +140,9 @@ E2E coverage is mandatory for user-facing criteria (anything a user can see or d
 ## Output
 
 `status` is `pass` only if every required check passes and every criterion is covered.
+
+`media` (when it passed): `[{ "caption": "<what it shows, one line>", "criteria": ["…"], "gif": "<path>", "webm": "<path>", "png": "<path>" }]`
+– the recordings above, absolute paths; any of the three files may be missing when it could not be made.
 
 ```json
 {

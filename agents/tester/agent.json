@@ -3,7 +3,7 @@
   "title": "Tester",
   "icon": "🧪",
   "rancherIcon": "flask",
-  "description": "Runs lint, l10n, Jest, build, Cypress e2e and Playwright visual checks; reports actionable failures.",
+  "description": "Runs lint, l10n, Jest, build, Cypress e2e and Playwright visual checks; reports actionable failures. Once everything passes, records the change working in the browser – a GIF, a video and a screenshot of each user-visible criterion – for its pull request.",
   "args": {
     "rerunEnabled": true
   },
@@ -43,7 +43,8 @@
   "tools": [
     "yarn",
     "cypress",
-    "browser-sidecar.ts"
+    "browser-sidecar.ts",
+    "screen-record.ts"
   ],
   "output": {
     "required": [
