@@ -22,7 +22,7 @@ jira  ─┘                         └─► rancher ────────�
 | `issue` | Issue Analyst | Reads the GitHub issue and the issues and specs it links; extracts acceptance criteria, design links and affected areas, and finds an open pull request already working on it (e.g. from an earlier run). Stops the run when it can't read them. |
 | `jira` | Jira Analyst | A mock, in parallel with `issue`: reports the Jira ticket (the `jira` input) it would analyse. |
 | `design` | Figma Designer | Reads the linked Figma frames and maps them to Rancher components, CSS variables and i18n copy. |
-| `components` | Storybook Scout | Finds reusable components in the Rancher Storybook and in `rancher-ai-ui`. |
+| `components` | Storybook Scout | Finds reusable components through the Rancher Storybook's MCP server and in `rancher-ai-ui`. The published Storybook has no MCP endpoint, so [`tools/storybook-mcp.ts`](./tools/storybook-mcp.ts) runs rancher/dashboard's Storybook where the harness runs: the first run clones and installs rancher/dashboard (`~/.cache/rancher-storybook`, on the harness's volume) and starts `yarn storybook` – several minutes – and later runs reuse the running server. |
 | `rancher` | Rancher+Liz | Provides the Rancher the change is tested against, in parallel with the Implementer: creates it (or reuses it when it is up) with the harness's `deploy-rancher.sh`, and installs the AI agent with **llm-mock** as its LLM with [`tools/deploy-ai-agent.sh`](./tools/deploy-ai-agent.sh) – as rancher-ai-ui's CI does, so `cy.enqueueLLMResponse` controls the answers. |
 | `implement` | Implementer | Writes the change following the repo's patterns, with Jest and Cypress tests, on a `harness/<issue>-<slug>` branch – or, when the issue already has an open pull request, on that pull request's branch, on top of its changes. |
 | `test` | Tester | Runs lint, l10n, Jest and the build, then Cypress e2e and Playwright visual checks as rancher-ai-ui's CI does: the built extension is served (`yarn serve-pkgs`) and developer-loaded into the Rancher of the `rancher` step, and the tests open that Rancher's dashboard. Failures go back to the Implementer, up to 3 iterations. |
@@ -41,6 +41,7 @@ harness.config.json                   steps, loop, limits, runners, run inputs, 
 agents/<name>/{SKILL.md,agent.json}   the agents above
 tools/deploy-ai-agent.sh              installs the AI agent with llm-mock into the test Rancher
 tools/deploy-preview.sh               deploys a preview of the run's branch (Deployer)
+tools/storybook-mcp.ts                runs the Rancher Storybook and calls its MCP server (Storybook Scout)
 mcp/mcp.json                          MCP servers: GitHub, Playwright, the Shell Adapter harness
 orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent (see below)
 ```

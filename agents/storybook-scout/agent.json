@@ -3,13 +3,14 @@
   "title": "Storybook Scout",
   "icon": "📚",
   "rancherIcon": "search",
-  "description": "Finds reusable Rancher components in the Rancher Storybook and the target repo.",
+  "description": "Finds reusable Rancher components through the Rancher Storybook's MCP server – a Storybook of rancher/dashboard it starts in the pod, or reuses when it is running – and the target repo.",
   "args": {
     "rerunEnabled": true
   },
   "settings": [],
   "mcp": [],
   "tools": [
+    "storybook-mcp.ts",
     "storybook.ts"
   ],
   "output": {
