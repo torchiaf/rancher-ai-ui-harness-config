@@ -79,8 +79,8 @@
   "toolsDir": "tools",
   "limits": {
     "maxIterations": 3,
-    "stepTimeoutSec": 1800,
-    "runTimeoutSec": 7200,
+    "stepTimeoutSec": 3600,
+    "runTimeoutSec": 10800,
     "retries": 1
   },
   "steps": [

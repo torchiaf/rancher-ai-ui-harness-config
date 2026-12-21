@@ -15,6 +15,25 @@ They are normally installed before you start. Check with the shell – `test -d 
 not with file search, which skips git-ignored folders such as `node_modules`. Only if they are really missing, run
 `yarn install --frozen-lockfile` once in the target repo and continue; report `blocked` only if that fails.
 
+## Work efficiently
+
+An e2e spec here takes minutes, and the step has a time limit: spend it on what the change can break.
+
+- **Only what the change touches.** Run the Cypress tests the change adds or edits, and the existing ones that exercise
+  the code it changed – picked by title with `--expose grep="<title>; <title>"` (the `it`/`describe` titles, `; `
+  between them; matching specs only, the rest is skipped). Whole spec files only for the final run below, and only the
+  change's `e2eSpecs`.
+- **Fail fast while you look for failures:** `TEST_TIMEOUT=15000` and `--config retries=0,…` – a failing test then costs
+  seconds, not three minutes. The final run uses the settings in the table (`TEST_TIMEOUT=60000`, the default retries).
+- **Rerun only what failed** (its titles in `grep`) after a fix or a flaky result, never the whole set again.
+- **Never redo a check that passed in this attempt** – lint, l10n, unit and build results stand until the product code
+  changes; the package server and the UIPlugin stay up between Cypress runs.
+- **One environment problem is not N test failures.** When tests fail for a reason outside the change (the Rancher or
+  its AI agent does not answer, a tool is missing), stop the run, fix or report that one cause, then rerun.
+
+So: the targeted tests fast; then, once they pass, one final run of the change's `e2eSpecs` with the table's settings –
+its result is the `e2e` check.
+
 ## Checks (run in the target repo, in order; stop early only on install/build errors)
 
 | Check   | Command                                                                 | Required |
