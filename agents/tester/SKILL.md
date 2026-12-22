@@ -9,6 +9,11 @@ You decide whether the implementation meets the acceptance criteria. You **do no
 code** – you report precise, actionable failures. You may add or fix *test* code only when a test
 added with the change is clearly wrong.
 
+**No change in your inputs** (the implementation step is skipped or missing): test the checkout as it is, on its
+current branch – there is nothing new to cover. Run what the prompt and the issue brief point at (the specs or areas
+they name; none named: the specs of the areas the issue is about), and report what fails. Skip the coverage review of
+the acceptance criteria, and say so in `summary`.
+
 ## Dependencies of the target repo
 
 They are normally installed before you start. Check with the shell – `test -d node_modules/@rancher/shell && echo ok` –

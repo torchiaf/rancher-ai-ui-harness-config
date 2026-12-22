@@ -135,9 +135,6 @@
         "design",
         "implement",
         "rancher"
-      ],
-      "requires": [
-        "implement"
       ]
     },
     {
