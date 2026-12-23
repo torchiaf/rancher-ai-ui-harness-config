@@ -54,9 +54,9 @@ orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent
   `target` setting overrides it. In a cluster the harness clones it and runs `target.setup` (`yarn install
   --frozen-lockfile --production=false`) in the fresh checkout. The harness image sets `NODE_ENV=production`: without
   `--production=false`, yarn leaves out the dev dependencies, Jest and Cypress among them.
-- For the e2e tests' Rancher: Docker locally; in a cluster, install the harness chart with `--set deployRancher.enabled=true`: it
-  creates the namespace `rancher-harness-test` and gives the harness the rights to run the test Rancher there; its
-  pods must be allowed to run privileged. Or your own Rancher and UI (Tester settings `API`, `TEST_BASE_URL`, with
+- For the e2e tests' Rancher: Docker locally; in a cluster, install the harness chart with
+  `--set "rbac.namespaces={rancher-harness-test}"`: it creates that namespace and lets the harness use it; the
+  Rancher+Liz step runs the test Rancher there. Its pods must be allowed to run privileged. Or your own Rancher and UI (Tester settings `API`, `TEST_BASE_URL`, with
   the Rancher+Liz step turned off). And the settings below.
 - For previews (Deployer, off by default): a kubeconfig of the cluster where they run (`DEPLOY_KUBECONFIG`, like
   `deploy-branch.sh --kubeconfig`) – or locally, kubectl's current cluster.
@@ -69,6 +69,7 @@ orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent
 | `<AGENT>_ENABLED` | every agent | Added by the harness, e.g. `RANCHER_ENABLED`, `TESTER_ENABLED`: `false` turns the agent's step off by default (it is reported skipped); a run can still turn steps on or off. With `RANCHER_ENABLED=false`, set the Tester's `API` and `TEST_BASE_URL`. |
 | `API`, `TEST_BASE_URL` | Tester | Optional: test against your own Rancher and UI instead – e.g. `https://127.0.0.1.sslip.io` and `https://localhost:8005` (the Tester starts `yarn dev` there from the run's checkout; keep the port free). |
 | `TEST_USERNAME`, `TEST_PASSWORD` | Rancher, Tester | Admin login of the test Rancher, used by the e2e tests. |
+| `TEST_RANCHER_NAMESPACE` | Rancher | Optional, in a cluster: the namespace the test Rancher runs in, one of the chart's `rbac.namespaces` (default `rancher-harness-test`). |
 | `DEPLOY_RANCHER_URL`, `DEPLOY_KUBECONFIG`, `DEPLOY_KUBE_SERVER`, `DEPLOY_NAMESPACE` | Deployer | The Rancher whose **local** cluster runs the preview, e.g. `https://127.0.0.1.sslip.io`; that cluster's kubeconfig (Rancher → Download KubeConfig); in a cluster, where `127.0.0.1.sslip.io` is the pod itself, its server as seen from the pod, e.g. `https://rancher.cattle-system.svc/k8s/clusters/local`; the previews' namespace (default `rancher-harness-preview`). Turn the Deployer on with `DEPLOYER_ENABLED=true` or per run. |
 | `GITHUB_TOKEN` | `github` MCP server: Issue Analyst, Implementer | Not needed with Copilot runs, which have their own GitHub access. |
 | `SHELL_ADAPTER_HARNESS_URL` | `rancher-shell-adapter-harness` MCP server: Shell Proposer | The Shell Adapter harness's base URL, without `/mcp`. Default `http://localhost:4850` (see its README to run it there); in a cluster its Service, e.g. `http://rancher-harness-shell-adapter.rancher-harness.svc.cluster.local`. |
@@ -96,7 +97,7 @@ Install the harness chart with this repository as its configuration and your set
 ```bash
 helm install harness oci://ghcr.io/torchiaf/charts/rancher-harness --version <x.y.z> -n rancher-harness --create-namespace \
   --set config.git.url=https://github.com/torchiaf/rancher-ai-ui-harness-config \
-  --set deployRancher.enabled=true \
+  --set "rbac.namespaces={rancher-harness-test}" \
   --set-file settingsFile=<rancher-harness>/harness.settings.json
 ```
 

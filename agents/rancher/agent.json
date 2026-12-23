@@ -21,6 +21,11 @@
       "secret": true,
       "help": "Admin password of the test Rancher (and the e2e login).",
       "required": true
+    },
+    {
+      "key": "TEST_RANCHER_NAMESPACE",
+      "label": "Test Rancher namespace",
+      "help": "In a cluster: the namespace it runs in, one of the harness chart's rbac.namespaces that no other harness uses. Empty: rancher-harness-test. Not used locally (a Docker container)."
     }
   ],
   "mcp": [],
