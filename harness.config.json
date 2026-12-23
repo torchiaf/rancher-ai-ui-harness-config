@@ -4,7 +4,7 @@
   "target": {
     "repo": "rancher/rancher-ai-ui",
     "path": "../rancher-ai-ui",
-    "setup": ["yarn", "install", "--frozen-lockfile"]
+    "setup": ["yarn", "install", "--frozen-lockfile", "--production=false"]
   },
   "runner": "simulate",
   "runners": {

@@ -52,7 +52,8 @@ orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent
   Copilot CLI or Claude Code).
 - A checkout of `rancher/rancher-ai-ui`. By default `../rancher-ai-ui`, next to this repo (`target.path`); the harness's
   `target` setting overrides it. In a cluster the harness clones it and runs `target.setup` (`yarn install
-  --frozen-lockfile`) in the fresh checkout.
+  --frozen-lockfile --production=false`) in the fresh checkout. The harness image sets `NODE_ENV=production`: without
+  `--production=false`, yarn leaves out the dev dependencies, Jest and Cypress among them.
 - For the e2e tests' Rancher: Docker locally; in a cluster, install the harness chart with `--set deployRancher.enabled=true`: it
   creates the namespace `rancher-harness-test` and gives the harness the rights to run the test Rancher there; its
   pods must be allowed to run privileged. Or your own Rancher and UI (Tester settings `API`, `TEST_BASE_URL`, with
