@@ -43,7 +43,7 @@ its result is the `e2e` check.
 
 | Check   | Command                                                                 | Required |
 |---------|-------------------------------------------------------------------------|----------|
-| lint    | `yarn lint`                                                             | yes |
+| lint    | `rm -rf cypress/reports && yarn lint` (an earlier Cypress run leaves its report there, and lint fails on it) | yes |
 | l10n    | `yarn lint-l10n`                                                        | yes |
 | unit    | `yarn test:ci`                                                          | yes |
 | build   | `yarn build-pkg rancher-ai-ui`                                          | yes |
@@ -100,7 +100,14 @@ launch other browsers yourself.
      ```
      The browser loads the bundle from that endpoint, so it must be `127.0.0.1` – the browser runs next to you (here
      or in the browser sidecar, which shares this network).
-  5. Run the specs: `TEST_SKIP=setup,global-ui TEST_TIMEOUT=60000 yarn cypress:run --config video=false,screenshotOnRunFailure=false --spec <specs>`
+  5. Before the first Cypress run, put the AI agent's charts in the checkout, as the CI does. Some specs reinstall the AI
+     agent from these folders (`cy.installRancherAIService`, also in `after` hooks); without them it stays uninstalled
+     and the specs that follow fail. Both are git-ignored: leave them there, never commit them.
+     ```bash
+     [ -d rancher-ai-agent ] || git clone -q --depth 1 https://github.com/rancher/rancher-ai-agent.git
+     [ -d rancher-ai-llm-mock ] || git clone -q --depth 1 https://github.com/rancher-sandbox/rancher-ai-llm-mock.git
+     ```
+     Run the specs: `TEST_SKIP=setup,global-ui TEST_TIMEOUT=60000 yarn cypress:run --config video=false,screenshotOnRunFailure=false --spec <specs>`
      (the variables above are already in the environment). No videos and no screenshots: nobody watches them in an
      unattended run.
      **When `BROWSER_SIDECAR_URL` is set** (e.g. in a Kubernetes deployment), browsers are not installed here: run the
